@@ -161,6 +161,8 @@ enum ClauseConstraintBit : uint16_t {
             return family == AudioFamilyProviderId::MotuRegister;
         case ProtocolImplementationId::RmeFireface:
             return family == AudioFamilyProviderId::RmeRegister;
+        case ProtocolImplementationId::Digi003:
+            return family == AudioFamilyProviderId::Digi003;
         case ProtocolImplementationId::GenericAvc:
             return family == AudioFamilyProviderId::GenericAvc;
         case ProtocolImplementationId::None:
@@ -185,6 +187,8 @@ enum ClauseConstraintBit : uint16_t {
             return probe == ProbePolicyId::MotuRegister;
         case AudioFamilyProviderId::RmeRegister:
             return probe == ProbePolicyId::RmeRegister;
+        case AudioFamilyProviderId::Digi003:
+            return probe == ProbePolicyId::Digi003Register;
         case AudioFamilyProviderId::GenericAvc:
             return probe == ProbePolicyId::GenericAvc;
         case AudioFamilyProviderId::None:
@@ -251,6 +255,8 @@ enum ClauseConstraintBit : uint16_t {
             return ProtocolImplementationId::GenericAvc;
         case ProfileBuilderId::Orpheus:
             return ProtocolImplementationId::Orpheus;
+        case ProfileBuilderId::Digi003:
+            return ProtocolImplementationId::Digi003;
         case ProfileBuilderId::None:
             return ProtocolImplementationId::None;
     }

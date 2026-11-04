@@ -113,6 +113,8 @@ void BuildChannelNamesFromPlugs(ParsedAudioDriverConfig& inOutConfig);
 
 void ApplyBringupSingleFormatPolicy(ParsedAudioDriverConfig& inOutConfig);
 
+[[nodiscard]] bool ApplyDigi003RatePolicy(ParsedAudioDriverConfig& inOutConfig);
+
 void ClampAudioDriverChannels(ParsedAudioDriverConfig& inOutConfig,
                               uint32_t maxSupportedChannels);
 

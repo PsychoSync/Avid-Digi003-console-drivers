@@ -1,4 +1,5 @@
 #include "AudioDriverConfig.hpp"
+#include "../../Protocols/Digi003/Digi003StreamGeometry.hpp"
 
 #include <algorithm>
 #include <cstdio>
@@ -33,6 +34,22 @@ void ApplyBringupSingleFormatPolicy(ParsedAudioDriverConfig& inOutConfig) {
     inOutConfig.sampleRates[0] = kDefaultSampleRate;
     inOutConfig.sampleRateCount = 1;
     inOutConfig.currentSampleRate = kDefaultSampleRate;
+}
+
+bool ApplyDigi003RatePolicy(ParsedAudioDriverConfig& config) {
+    const auto expected = ASFW::Audio::Digi003::SessionFormations();
+    if (!config.usesRateFormations || config.rateFormationCandidates != expected) return false;
+    const auto current = std::ranges::find_if(expected, [&](const auto& formation) {
+        return formation.sampleRateHz == config.currentSampleRate;
+    });
+    if (current == expected.end() ||
+        config.inputChannelCount != current->capture.front().pcmChannels ||
+        config.outputChannelCount != current->playback.front().pcmChannels) return false;
+    std::fill(std::begin(config.sampleRates), std::end(config.sampleRates), 0.0);
+    config.sampleRateCount = 0;
+    for (const auto& formation : expected)
+        config.sampleRates[config.sampleRateCount++] = formation.sampleRateHz;
+    return true;
 }
 
 void ClampAudioDriverChannels(ParsedAudioDriverConfig& inOutConfig,

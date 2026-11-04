@@ -298,15 +298,16 @@ public:
             return {};
         }
         const auto route = route_;
+        auto* registry = &routeRegistry_;
         return busOps_.WriteBlock(route.generation,
                                   NodeId(),
                                   address,
                                   payload,
                                   ResolveSpeed(speedOverride),
-                                  [this, route, callback = std::move(callback)](Async::AsyncStatus status,
+                                  [registry, route, callback = std::move(callback)](Async::AsyncStatus status,
                                                                    std::span<const uint8_t>) mutable {
                                       if (callback) {
-                                          callback(routeRegistry_.IsCurrent(route)
+                                          callback(registry->IsCurrent(route)
                                                        ? status
                                                        : Async::AsyncStatus::kStaleGeneration);
                                       }

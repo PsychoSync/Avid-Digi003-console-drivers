@@ -374,6 +374,73 @@ TEST(SessionFamilyResourcePolicy, PostEnableSettleKeepsReceiveBeforeTransmitStar
     EXPECT_LT(receive, transmit);
 }
 
+TEST(SessionFamilyResourcePolicy, DeviceQuiescePrecedesHostStopAndFinalDeviceStop) {
+    SessionRig rig(kShapes[4].shape);
+    auto* family = dynamic_cast<ScriptedDeviceControl*>(rig.protocol.get());
+    ASSERT_NE(family, nullptr);
+    family->stopPolicy = {.stopHostContextsBeforeDevice = true, .quiesceDeviceBeforeHostStop = true};
+    ASSERT_EQ(rig.Start(), kIOReturnSuccess);
+    ASSERT_EQ(rig.Stop(), kIOReturnSuccess);
+    const auto& lines = rig.bus.Trace().Lines();
+    const auto quiesce = std::find(lines.begin(), lines.end(), "D quiesce");
+    const auto rx = std::find(lines.begin(), lines.end(), "H stop rx");
+    const auto tx = std::find(lines.begin(), lines.end(), "H stop tx");
+    const auto device = std::find(lines.begin(), lines.end(), "D stop");
+    const auto release = std::find(lines.begin(), lines.end(), "H stop all");
+    ASSERT_NE(quiesce, lines.end());
+    ASSERT_NE(rx, lines.end());
+    ASSERT_NE(tx, lines.end());
+    ASSERT_NE(device, lines.end());
+    ASSERT_NE(release, lines.end());
+    EXPECT_LT(quiesce, rx);
+    EXPECT_LT(rx, tx);
+    EXPECT_LT(tx, device);
+    EXPECT_LT(device, release);
+}
+
+TEST(SessionFamilyResourcePolicy, FailedQuiesceStillStopsHostAndDeviceAndReportsPrimaryError) {
+    SessionRig rig(kShapes[4].shape);
+    auto* family = dynamic_cast<ScriptedDeviceControl*>(rig.protocol.get());
+    ASSERT_NE(family, nullptr);
+    family->stopPolicy = {.stopHostContextsBeforeDevice = true, .quiesceDeviceBeforeHostStop = true};
+    ASSERT_EQ(rig.Start(), kIOReturnSuccess);
+    rig.FailDevice("quiesce");
+    EXPECT_EQ(rig.Stop(), kIOReturnError);
+    const auto& lines = rig.bus.Trace().Lines();
+    EXPECT_NE(std::find(lines.begin(), lines.end(), "H stop rx"), lines.end());
+    EXPECT_NE(std::find(lines.begin(), lines.end(), "H stop tx"), lines.end());
+    EXPECT_NE(std::find(lines.begin(), lines.end(), "D stop"), lines.end());
+    EXPECT_EQ(rig.host.AssignedChannelsForTest(), 0U);
+}
+
+TEST(SessionFamilyResourcePolicy, FailedQuiesceAndFinalStopRetainReservationsUntilRetry) {
+    SessionRig rig(kShapes[4].shape);
+    auto* family = dynamic_cast<ScriptedDeviceControl*>(rig.protocol.get());
+    ASSERT_NE(family, nullptr);
+    family->stopPolicy = {.stopHostContextsBeforeDevice = true, .quiesceDeviceBeforeHostStop = true};
+    ASSERT_EQ(rig.Start(), kIOReturnSuccess);
+    rig.failures["device.quiesce"] = kIOReturnTimeout;
+    rig.FailDevice("stop");
+    EXPECT_EQ(rig.Stop(), kIOReturnTimeout);
+    EXPECT_GT(rig.host.AssignedChannelsForTest(), 0U);
+    EXPECT_EQ(rig.Stop(), kIOReturnSuccess);
+    EXPECT_EQ(rig.host.AssignedChannelsForTest(), 0U);
+}
+
+TEST(SessionFamilyResourcePolicy, ResetDuringQuiesceUsesLocalResetCleanup) {
+    SessionRig rig(kShapes[4].shape);
+    auto* family = dynamic_cast<ScriptedDeviceControl*>(rig.protocol.get());
+    ASSERT_NE(family, nullptr);
+    family->stopPolicy = {.stopHostContextsBeforeDevice = true, .quiesceDeviceBeforeHostStop = true};
+    ASSERT_EQ(rig.Start(), kIOReturnSuccess);
+    rig.hooks["device.quiesce"] = [&rig] { rig.registry.InvalidateLiveMappingsForBusReset(); };
+    EXPECT_EQ(rig.Stop(), kIOReturnSuccess);
+    EXPECT_EQ(rig.host.AssignedChannelsForTest(), 0U);
+    const auto& lines = rig.bus.Trace().Lines();
+    EXPECT_NE(std::find(lines.begin(), lines.end(), "H stop all after reset"), lines.end());
+    EXPECT_EQ(std::find(lines.begin(), lines.end(), "H stop all"), lines.end());
+}
+
 TEST(SessionFamilyResourcePolicy, FailedDeviceStopRetainsHostOwnershipUntilRetry) {
     SessionRig rig(kShapes[4].shape); // CMP-shaped fixture with RME stop policy
     auto* family = dynamic_cast<ScriptedDeviceControl*>(rig.protocol.get());

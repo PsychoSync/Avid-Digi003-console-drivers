@@ -13,6 +13,8 @@
 #include "../Audio/Core/AudioCoordinator.hpp"
 #include "../Audio/Core/AudioRuntimeRegistry.hpp"
 #include "../Audio/Protocols/DICE/Core/DiceNotificationRouter.hpp"
+#include "../Audio/Protocols/Digi003/Digi003Notifications.hpp"
+#include "../Audio/Protocols/Digi003/Digi003BuildPolicy.hpp"
 #include "../Bus/BusManager.hpp"
 #include "../Bus/BusResetCoordinator.hpp"
 #include "../Bus/SelfIDCapture.hpp"
@@ -159,6 +161,7 @@ void ServiceContext::Reset(ResetMode mode) {
     // before it.
     ASFW_LOG(Controller, "[Teardown] release discovery graph begin");
     deps.diceNotifications.reset();
+    deps.digi003Notifications.reset();
     if (mode == ResetMode::Full) {
         // A new provider incarnation must rediscover remote hardware. Retaining
         // old FWDevice/FWUnit objects here would let a new SBP-2 nub publisher
@@ -264,6 +267,11 @@ void DriverWiring::EnsureDeps(ASFWDriver* driver, ::ServiceContext& ctx) {
     }
     if (d.audioRuntimeRegistry) {
         d.audioRuntimeRegistry->SetDiceNotificationRouter(d.diceNotifications.get());
+        if (ASFW::Audio::Digi003::kProductionWiringEnabled && !d.digi003Notifications) {
+            d.digi003Notifications =
+                std::make_shared<ASFW::Audio::Digi003::Digi003Notifications>(*d.deviceRegistry);
+        }
+        d.audioRuntimeRegistry->SetDigi003Notifications(d.digi003Notifications.get());
     }
 
     // Provide genuinely-deferred one-shot timers to protocol control planes.

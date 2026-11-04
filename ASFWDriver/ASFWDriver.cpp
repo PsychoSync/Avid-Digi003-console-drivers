@@ -86,7 +86,8 @@ using namespace ASFW::Driver;
 class ASFWDriverUserClient;
 
 namespace {
-constexpr uint64_t kAsyncWatchdogPeriodUsec = 1000; // 1 ms tick (hybrid: interrupt + timer backup)
+constexpr uint64_t kAsyncWatchdogPeriodUsec =
+    ASFW::Driver::kActiveAsyncWatchdogPeriodUsec;
 
 [[nodiscard]] ASFW::IRM::IRMClient::LocalIRMAccess
 MakeLocalIRMAccess(const std::shared_ptr<HardwareInterface>& hardware) {
@@ -1018,9 +1019,12 @@ void ASFWDriver::AsyncWatchdogTimerFired_Impl(ASFWDriver_AsyncWatchdogTimerFired
         if (ctx.lifecycle && ctx.lifecycle->AdmitsNormalWork()) {
             // Read-only anomaly probe. Linux ohci.c:2203-2225 samples IntEvent
             // before acknowledging it; this probe deliberately never clears it.
-            // 100 ms sampling avoids MMIO/logging on each watchdog or IRQ tick.
-            if (++ctx.irqProbeTicks >= 100 && ctx.deps.hardware && ctx.deps.interrupts) {
-                ctx.irqProbeTicks = 0;
+            // Keep its 100 ms wall-clock cadence independent of watchdog idling.
+            const uint64_t nowUsec =
+                ASFW::Timing::hostTicksToNanos(mach_absolute_time()) / 1000U;
+            if (ASFW::Driver::AsyncIrqProbeDue(nowUsec, ctx.lastIrqProbeUsec) &&
+                ctx.deps.hardware && ctx.deps.interrupts) {
+                ctx.lastIrqProbeUsec = nowUsec;
                 bool retriggerFromWatchdog = false;
                 auto access = ctx.deps.hardware->TryBeginAccess();
                 if (access) {
@@ -1106,9 +1110,12 @@ void ASFWDriver::AsyncWatchdogTimerFired_Impl(ASFWDriver_AsyncWatchdogTimerFired
                         ctx.irqRetriggerEntries);
                 }
             }
-            ctx.watchdog.HandleTick(ctx.controller.get(), ctx.deps.asyncController.get(),
-                                    ctx.isoch.ReceiveContext(), ctx.isoch.TransmitContext(),
-                                    ctx.statusPublisher);
+            const uint64_t delayUsec = ctx.watchdog.HandleTick(
+                ctx.controller.get(), ctx.deps.asyncController.get(),
+                ctx.isoch.ReceiveContext(), ctx.isoch.TransmitContext(),
+                ctx.statusPublisher);
+            ScheduleAsyncWatchdog(delayUsec);
+            return;
         }
     }
 

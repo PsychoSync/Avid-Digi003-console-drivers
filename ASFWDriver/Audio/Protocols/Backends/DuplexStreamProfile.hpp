@@ -356,6 +356,12 @@ class DuplexStreamProfileResolver final {
             profile.playbackPacketFraming = Encoding::AudioPacketFraming::kHeaderless;
         }
 
+        if (policy != nullptr &&
+            policy->plan.family == DeviceProfiles::Audio::AudioFamilyProviderId::Digi003) {
+            profile.captureWireFormat = profile.playbackWireFormat = Encoding::AudioWireFormat::kDigi003;
+            profile.startOrder.requiresPreStreamClockLock = false;
+        }
+
         if (traits.wire.captureTrustConfiguredStride) {
             // The capture-side CIP dbs field is untrusted and the configured
             // slot count is the authority. Loud/Mackie (snd-oxfw oxfw.c:189-196;

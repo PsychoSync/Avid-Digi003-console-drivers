@@ -28,6 +28,10 @@ const char* DirectAudioReceiveConsumer::ReplayResetReasonName(
             return "clock-anchor-rejected";
         case ReplayResetReason::kTransmitClockRebase:
             return "transmit-clock-rebase";
+        case ReplayResetReason::kDigi003PacketSize:
+            return "digi-packet-size";
+        case ReplayResetReason::kDigi003DbcDiscontinuity:
+            return "digi-dbc";
     }
     return "unknown";
 }
@@ -37,6 +41,10 @@ DirectAudioReceiveConsumer::DirectAudioReceiveConsumer(
     Configuration configuration) noexcept
     : bindingSource_(bindingSource)
     , configuration_(configuration) {
+    if (configuration_.wireFormat == ::ASFW::Encoding::AudioWireFormat::kDigi003) {
+        static std::atomic<uint64_t> nextConsoleStreamToken{1};
+        consoleStreamToken_ = nextConsoleStreamToken.fetch_add(1, std::memory_order_relaxed);
+    }
     if (configuration_.wireFormat == ::ASFW::Encoding::AudioWireFormat::kAM824) {
         am824Codec_.Configure(configuration_.am824Slots, configuration_.trustConfiguredStride);
         payloadCodec_ = &am824Codec_;
@@ -83,6 +91,8 @@ uint64_t DirectAudioReceiveConsumer::UnwrapDrainBusTicks(uint32_t drainCycleTime
 }
 
 void DirectAudioReceiveConsumer::OnReceiveActivated() noexcept {
+    digi003NextDbc_.reset();
+    digi003ContinuousPackets_ = 0;
     secondaryAnchored_ = false;
     secondaryAnchorEpoch_ = 0;
     absoluteFrameCursor_ = 0;
@@ -204,6 +214,8 @@ void DirectAudioReceiveConsumer::BeginReceiveBatch(
     if (snapshot.generation == lastBindingGeneration_) {
         return;
     }
+    digi003NextDbc_.reset();
+    digi003ContinuousPackets_ = 0;
 
     if (snapshot.valid && snapshot.HasInput()) {
         inputView_.guid = 0;
@@ -296,6 +308,77 @@ void DirectAudioReceiveConsumer::ConsumePacket(
         payloadCodec_ = &rawUpper24LeCodec_;
     }
 
+    const bool digi003 = configuration_.wireFormat == ::ASFW::Encoding::AudioWireFormat::kDigi003;
+    if (digi003) {
+        if (!digi003Codec_.Configure(inputView_.sampleRateHz)) {
+            ResetReplayEpochForDiscontinuity(ReplayResetReason::kPacketProcessorStatus, {});
+            return;
+        }
+        payloadCodec_ = &digi003Codec_;
+        if (packet.payload.size() >= 16) {
+            uint32_t q0{}, q1{};
+            std::memcpy(&q0, packet.payload.data() + 8, 4);
+            std::memcpy(&q1, packet.payload.data() + 12, 4);
+            const auto header = digi003Codec_.DecodeHeader(q0, q1);
+            const bool oversized = packet.payload.size() >
+                digi003Codec_.MaximumReceivePacketBytes();
+            const bool dbcMismatch = header && header->fdf != 0xff &&
+                packet.payload.size() > 16 &&
+                digi003NextDbc_ &&
+                header->dataBlockCounter != *digi003NextDbc_;
+            // Build 51: the 003 restarts its DBC at 0 mid-stream (every
+            // build-50 digi-dbc reject observed dbc=0 with a contiguous
+            // payload). Avid's RX callback rebases to the observed counter
+            // and keeps streaming; a restart here was the ~4-minute cut.
+            if (!oversized && dbcMismatch &&
+                ::ASFW::Audio::Digi003::kRxDbcRebaseEnabled) {
+                ++digi003DbcRebases_;
+                if (digi003DbcRebases_ <= 32 || (digi003DbcRebases_ % 64) == 0) {
+                    ASFW_LOG(DirectAudio,
+                             "[DigiRxRebase] dbc=%u/%u bytes=%u frame=%llu count=%llu",
+                             uint32_t{*digi003NextDbc_}, uint32_t{header->dataBlockCounter},
+                             static_cast<uint32_t>(packet.payload.size()), absoluteFrameCursor_, digi003DbcRebases_);
+                }
+                digi003NextDbc_.reset();
+            } else if (oversized || dbcMismatch) {
+                const auto wordAt = [&](size_t offset, bool littleEndian = false) {
+                    uint32_t word{};
+                    if (offset + sizeof(word) <= packet.payload.size()) {
+                        std::memcpy(&word, packet.payload.data() + offset, sizeof(word));
+                        return littleEndian ? OSSwapLittleToHostInt32(word)
+                                            : OSSwapBigToHostInt32(word);
+                    }
+                    return uint32_t{0};
+                };
+                uint16_t receiveTimestamp{};
+                (void)::ASFW::Isoch::Rx::DecodeReceiveTimestamp(
+                    packet.payload.data(), packet.payload.size(), receiveTimestamp);
+                ResetReplayEpochForDiscontinuity(
+                    oversized ? ReplayResetReason::kDigi003PacketSize
+                              : ReplayResetReason::kDigi003DbcDiscontinuity,
+                    {
+                        .descriptorIndex = packet.descriptorIndex,
+                        .payloadBytes = static_cast<uint32_t>(packet.payload.size()),
+                        .drainCycleTimer = batch.drainCycleTimer,
+                        .receiveCycleTimestamp = receiveTimestamp,
+                        .syt = header ? header->syt : uint16_t{0xffff},
+                        .sampleFrame = absoluteFrameCursor_,
+                        .cip0 = OSSwapBigToHostInt32(q0),
+                        .cip1 = OSSwapBigToHostInt32(q1),
+                        .expectedDbc = digi003NextDbc_ ? uint32_t{*digi003NextDbc_} : UINT32_MAX,
+                        .observedDbc = header ? uint32_t{header->dataBlockCounter} : UINT32_MAX,
+                        .receivePrefix0 = wordAt(0, true),
+                        .receivePrefix1 = wordAt(4, true),
+                        .firstSlot = wordAt(16),
+                        .firstPcm = wordAt(20),
+                        .lastWord = wordAt(packet.payload.size() - 4),
+                        .transferStatus = packet.transferStatus,
+                        .residualCount = packet.residualCount,
+                    });
+                return;
+            }
+        }
+    }
     if (payloadCodec_ == nullptr) {
         return;
     }
@@ -347,7 +430,7 @@ void DirectAudioReceiveConsumer::ConsumePacket(
                 break;
         }
         if (result.hasValidCip) {
-            if (result.syt == 0xffff) {
+            if (digi003 ? result.framesDecoded == 0 : result.syt == 0xffff) {
                 counters->rxNoDataPackets.fetch_add(1, std::memory_order_relaxed);
             } else {
                 counters->rxDataPackets.fetch_add(1, std::memory_order_relaxed);
@@ -355,9 +438,32 @@ void DirectAudioReceiveConsumer::ConsumePacket(
         }
     }
 
+    if (digi003 && !configuration_.isSecondary && result.framesDecoded != 0 &&
+        (result.status == DirectRxWriteStatus::kAvailable ||
+         result.status == DirectRxWriteStatus::kInvalidBinding)) {
+        (void)::ASFW::Audio::Digi003::CaptureConsoleSlots(
+            ::ASFW::Audio::Digi003::ConsoleCaptureRing::Shared(), {
+                .streamToken = consoleStreamToken_,
+                .bindingGeneration = lastBindingGeneration_,
+                .timelineEpoch = inputView_.control ? inputView_.control->hardwareTimeline.Epoch() : 0,
+                .sampleFrame = absoluteFrameCursor_,
+                .drainHostTicks = batch.drainHostTicks,
+                .drainCycleTimer = batch.drainCycleTimer,
+                .descriptorIndex = packet.descriptorIndex,
+                .sampleRate = inputView_.sampleRateHz,
+                .receiveTimestamp = result.receiveCycleTimestamp,
+                .dbc = result.dbc,
+                .frames = static_cast<uint8_t>(result.framesDecoded),
+            }, packet.payload, channels);
+    }
+
     if (result.status == DirectRxWriteStatus::kAvailable ||
         result.status == DirectRxWriteStatus::kInvalidBinding) {
         absoluteFrameCursor_ += result.framesDecoded;
+        if (digi003 && result.framesDecoded != 0) {
+            digi003NextDbc_ = static_cast<uint8_t>(result.dbc + result.framesDecoded);
+            if (digi003ContinuousPackets_ != UINT32_MAX) ++digi003ContinuousPackets_;
+        }
     } else {
         ResetReplayEpochForDiscontinuity(
             ReplayResetReason::kPacketProcessorStatus,
@@ -493,7 +599,9 @@ void DirectAudioReceiveConsumer::ConsumePacket(
             result.strideQuadlets, result.framesDecoded, cycleFields.cycle, replayEntry.firstAudioFrame);
     }
 
-    if (result.hasValidCip && result.syt != 0xffff) {
+    // Digi is SYT-unaware (amdtp-dot.c: CIP_UNAWARE_SYT). Real 003 packets
+    // carry SYT=0000; it is neither cadence evidence nor a replay SYT offset.
+    if (!digi003 && result.hasValidCip && result.syt != 0xffff) {
         const bool cadenceAccepted = inputView_.control->rxSytCadence.Observe(
             result.syt, timestamp.cycleTimer);
         if (!cadenceAccepted && inputView_.control->rxSequenceReplay.IsEstablished()) {
@@ -519,7 +627,9 @@ void DirectAudioReceiveConsumer::ConsumePacket(
 
     ::ASFW::Driver::RxSytCadence::Snapshot cadence{};
     (void)inputView_.control->rxSytCadence.TrySnapshot(cadence);
-    const bool timingEstablished = headerless
+    const bool timingEstablished = digi003
+        ? digi003ContinuousPackets_ >= ::ASFW::Audio::Runtime::RxSequenceReplayState::kReadDelay
+        : headerless
         ? headerlessContinuousCycles_ >=
               ::ASFW::Audio::Runtime::RxSequenceReplayState::kReadDelay
         : timingObserver_ != nullptr
@@ -737,6 +847,8 @@ void DirectAudioReceiveConsumer::ResetReplayEpochForDiscontinuity(
     ReplayResetReason reason,
     const ReplayResetContext& context,
     bool reportTimingLoss) noexcept {
+    digi003NextDbc_.reset();
+    digi003ContinuousPackets_ = 0;
     // A receive-cycle gap is a packet the device sent and we never saw: any MIDI
     // byte in it is gone, so no message may span the hole.
     if (reason == ReplayResetReason::kReceiveCycleGap) {
@@ -793,6 +905,26 @@ void DirectAudioReceiveConsumer::ResetReplayEpochForDiscontinuity(
         --bootstrapResetLogBudget_;
     }
     if (wasEstablished || logBootstrap) {
+        if (reason == ReplayResetReason::kDigi003PacketSize ||
+            reason == ReplayResetReason::kDigi003DbcDiscontinuity) {
+            ASFW_LOG_ERROR(
+                DirectAudio,
+                "[DigiRxReject] reason=%{public}s bytes=%u dbc=%u/%u cip=%08x:%08x "
+                "ts=%04x drain=%08x desc=%u frame=%llu",
+                ReplayResetReasonName(reason), context.payloadBytes,
+                context.expectedDbc, context.observedDbc, context.cip0, context.cip1,
+                context.receiveCycleTimestamp, context.drainCycleTimer,
+                context.descriptorIndex, context.sampleFrame);
+            ASFW_LOG_ERROR(
+                DirectAudio,
+                "[DigiRxWire] prefixLE=%08x:%08x isoBytes=%u dmaBytes=%u "
+                "xfer=%04x residual=%u slot0=%08x pcm0=%08x tail=%08x",
+                context.receivePrefix0, context.receivePrefix1,
+                context.receivePrefix1 >> 16,
+                context.payloadBytes >= 8 ? context.payloadBytes - 8 : 0,
+                context.transferStatus, context.residualCount,
+                context.firstSlot, context.firstPcm, context.lastWord);
+        }
         ASFW_LOG_ERROR(
             DirectAudio,
             "[RxReplayReset] phase=%{public}s epoch=%llu reason=%{public}s desc=%u bytes=%u "

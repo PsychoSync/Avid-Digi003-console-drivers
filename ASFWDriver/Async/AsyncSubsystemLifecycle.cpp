@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "AsyncSubsystem.hpp"
+#include "../Scheduling/AsyncWatchdogPolicy.hpp"
 #include "Engine/ContextManager.hpp"
 
 // Command architecture
@@ -339,6 +340,7 @@ void AsyncSubsystem::ResetWatchdogCounters() noexcept {
     watchdogDrainedCompletions_.store(0, std::memory_order_relaxed);
     watchdogContextsRearmed_.store(0, std::memory_order_relaxed);
     watchdogLastTickUsec_.store(0, std::memory_order_relaxed);
+    lastRxWatchdogUsec_ = 0;
 }
 
 void AsyncSubsystem::FinalizeStart() {
@@ -602,7 +604,8 @@ void AsyncSubsystem::OnTimeoutTick() {
     // until something else interrupts. Same queue as the ISR, so this is the
     // ISR's own scan, just timer-driven. Every 10 ms keeps a straddle fragment
     // from being retried (and V2-logged) every tick.
-    if (rxPath_ && watchdogTickCount_.load(std::memory_order_relaxed) % 10 == 0) {
+    if (rxPath_ && ASFW::Driver::AsyncReceiveFallbackDue(nowUsec, lastRxWatchdogUsec_)) {
+        lastRxWatchdogUsec_ = nowUsec;
         rxPath_->ProcessARInterrupts(isRunning_, busResetCapture_.get(), /*quiet=*/true);
     }
 

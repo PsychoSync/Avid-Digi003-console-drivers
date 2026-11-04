@@ -391,6 +391,16 @@ kern_return_t IMPL(ASFWAudioNub, GetCycleTimePair)
     return ctx->isoch.GetCycleTimePair(outHostTimeMid, outCycleTimer, *ctx->deps.hardware);
 }
 
+kern_return_t IMPL(ASFWAudioNub, ReadHostSourceNode)
+{
+    if (!outNode) return kIOReturnBadArgument;
+    *outNode = 0;
+    ProtocolRuntimeBinding binding{};
+    const auto status = ResolveProtocolRuntimeBinding(ivars, binding);
+    if (status != kIOReturnSuccess) return status;
+    return binding.protocol->ReadHostSourceNode(*outNode);
+}
+
 kern_return_t IMPL(ASFWAudioNub, RegisterTxPreparationAction)
 {
     if (!ivars) {
@@ -926,11 +936,20 @@ kern_return_t IMPL(ASFWAudioNub, RequestSampleRateChange)
     bool catalogRateAllowed = false;
     if (const auto endpoint = FindEndpointRuntime(ivars)) {
         ASFW::Audio::Model::ASFWAudioDevice config;
-        if (endpoint->CopyConfig(config))
+        if (endpoint->CopyConfig(config)) {
+            if (config.profileBuilderId ==
+                static_cast<uint32_t>(ASFW::DeviceProfiles::Audio::ProfileBuilderId::Digi003)) {
+                if (sampleRateHz == config.currentSampleRate &&
+                    sampleRateHz == ivars->currentSampleRateHz) return kIOReturnSuccess;
+                ASFW_LOG(Audio, "[Digi003Rate] direct clock request=%u refused; use stopped ApplyRate/InstallRateFormation transaction",
+                         sampleRateHz);
+                return kIOReturnUnsupported;
+            }
             for (const auto& formation : config.rateFormationCandidates)
                 if (formation.sampleRateHz == sampleRateHz &&
                     ASFW::Audio::Runtime::RateEnabled(formation, config.currentSampleRate, config.usesRateFormations))
                     catalogRateAllowed = true;
+        }
     }
     if (!catalogRateAllowed && !ASFW::Audio::IsSupportedAudioClockConfig(desired) &&
         !ASFW::Audio::IsSupportedMAudioSpecialClockConfig(desired)) {
@@ -1029,7 +1048,7 @@ kern_return_t IMPL(ASFWAudioNub, ReadRateClockState) {
         ivars->rateObservedInputRate = *outInputRateHz;
         ivars->rateHardwareObservation = std::make_shared<ASFW::Audio::RateHardwareObservation>(result.value);
         ivars->rateObservationValid = true;
-        ASFW_LOG(Audio, "[RateTxn] phase=observe family=dice guid=%016llx gen=%u rate=%u known=%u",
+        ASFW_LOG(Audio, "[RateTxn] phase=observe family=register guid=%016llx gen=%u rate=%u known=%u",
             ivars->guid, *outBusGeneration, result.value.caps.sampleRateHz, known ? 1U : 0U);
         return kIOReturnSuccess;
     }
@@ -1372,4 +1391,3 @@ kern_return_t IMPL(ASFWAudioNub, SetControlParameter) {
              guid, parameterId, kind, bits, result.status, result.status == kIOReturnSuccess ? result.value.bits : 0);
     return result.status;
 }
-

@@ -17,6 +17,7 @@ enum class ProbeBootstrap : uint8_t {
     FireworksEfc,
     MotuRegister,
     RmeRegister,
+    Digi003Register,
 };
 
 [[nodiscard]] constexpr ProbeBootstrap SelectProbeBootstrap(
@@ -44,6 +45,7 @@ enum class ProbeBootstrap : uint8_t {
                 case ProbePolicyId::FireworksEfc:
                 case ProbePolicyId::MotuRegister:
                 case ProbePolicyId::RmeRegister:
+                case ProbePolicyId::Digi003Register:
                     return ProbeBootstrap::Unsupported;
             }
         case FamilyId::DICE:
@@ -66,6 +68,9 @@ enum class ProbeBootstrap : uint8_t {
             return policy == ProbePolicyId::RmeRegister
                        ? ProbeBootstrap::RmeRegister
                        : ProbeBootstrap::Unsupported;
+        case FamilyId::Digi003:
+            return policy == ProbePolicyId::Digi003Register
+                       ? ProbeBootstrap::Digi003Register : ProbeBootstrap::Unsupported;
         case FamilyId::None:
             return ProbeBootstrap::Unsupported;
     }

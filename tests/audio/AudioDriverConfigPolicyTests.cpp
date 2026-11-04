@@ -1,13 +1,67 @@
 #include <gtest/gtest.h>
 
 #include "Audio/DriverKit/Config/AudioDriverConfig.hpp"
+#include "Audio/Protocols/Digi003/Digi003StreamGeometry.hpp"
 
 #include <cstring>
+#include <limits>
 
 namespace {
 
 using ASFW::Isoch::Audio::ParsedAudioDriverConfig;
 using ASFW::Isoch::Audio::StreamMode;
+
+TEST(AudioDriverConfigPolicyTests, Digi003AdvertisesFourRatesWithMatchingObservedGeometry) {
+    for (const double rate : {44100.0, 48000.0, 88200.0, 96000.0}) {
+        ParsedAudioDriverConfig config{};
+        ASFW::Isoch::Audio::InitializeAudioDriverConfigDefaults(config);
+        config.currentSampleRate = rate;
+        config.inputChannelCount = config.outputChannelCount = rate <= 48000 ? 18 : 10;
+        config.usesRateFormations = true;
+        config.rateFormationCandidates = ASFW::Audio::Digi003::SessionFormations();
+        config.sampleRates[0] = 44100;
+        config.sampleRates[1] = 48000;
+        config.sampleRates[2] = 96000;
+        config.sampleRateCount = 3;
+        ASSERT_TRUE(ASFW::Isoch::Audio::ApplyDigi003RatePolicy(config));
+        EXPECT_EQ(config.sampleRateCount, 4U);
+        EXPECT_EQ(config.sampleRates[0], 44100);
+        EXPECT_EQ(config.sampleRates[1], 48000);
+        EXPECT_EQ(config.sampleRates[2], 88200);
+        EXPECT_EQ(config.sampleRates[3], 96000);
+        EXPECT_EQ(config.currentSampleRate, rate);
+        for (uint32_t i = 4; i < ASFW::Isoch::Audio::kMaxSampleRates; ++i)
+            EXPECT_EQ(config.sampleRates[i], 0.0);
+    }
+}
+
+TEST(AudioDriverConfigPolicyTests, Digi003RejectsUnqualifiedObservationWithoutDefaultingTo48k) {
+    for (const double rate : {0.0, 32000.0, 192000.0, 44100.5,
+                              std::numeric_limits<double>::quiet_NaN()}) {
+        ParsedAudioDriverConfig config{};
+        ASFW::Isoch::Audio::InitializeAudioDriverConfigDefaults(config);
+        config.currentSampleRate = rate;
+        config.usesRateFormations = true;
+        config.rateFormationCandidates = ASFW::Audio::Digi003::SessionFormations();
+        config.sampleRates[0] = 12345;
+        EXPECT_FALSE(ASFW::Isoch::Audio::ApplyDigi003RatePolicy(config));
+        EXPECT_EQ(config.sampleRates[0], 12345);
+    }
+}
+
+TEST(AudioDriverConfigPolicyTests, Digi003RejectsMissingCatalogAndWrongHighRateChannels) {
+    ParsedAudioDriverConfig config{};
+    ASFW::Isoch::Audio::InitializeAudioDriverConfigDefaults(config);
+    EXPECT_FALSE(ASFW::Isoch::Audio::ApplyDigi003RatePolicy(config));
+    config.usesRateFormations = true;
+    config.rateFormationCandidates = ASFW::Audio::Digi003::SessionFormations();
+    config.currentSampleRate = 96000;
+    config.inputChannelCount = config.outputChannelCount = 18;
+    EXPECT_FALSE(ASFW::Isoch::Audio::ApplyDigi003RatePolicy(config));
+    config.inputChannelCount = config.outputChannelCount = 10;
+    config.rateFormationCandidates.back().capture.front().pcmSlots = {};
+    EXPECT_FALSE(ASFW::Isoch::Audio::ApplyDigi003RatePolicy(config));
+}
 
 TEST(AudioDriverConfigPolicyTests, InitializesExpectedDefaults) {
     ParsedAudioDriverConfig config{};

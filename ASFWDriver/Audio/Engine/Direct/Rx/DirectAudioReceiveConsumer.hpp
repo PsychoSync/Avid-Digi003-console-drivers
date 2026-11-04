@@ -14,6 +14,9 @@
 #include "../../../Wire/AM824/Am824PayloadCodec.hpp"
 #include "../../../Wire/RawPcm24In32/RawPcm24In32PayloadCodec.hpp"
 #include "../../../Wire/RawPcm24In32/RawPcm24Upper24In32LEPayloadCodec.hpp"
+#include "../../../Wire/Digi003/Digi003RxPayloadCodec.hpp"
+#include "../../../Wire/Digi003/Digi003ConsoleCapture.hpp"
+#include "../../../Protocols/Digi003/Digi003BuildPolicy.hpp"
 #include "../../../Ports/IWirePayloadCodec.hpp"
 #include "../../../../Midi/Transport/MidiRingByteSink.hpp"
 
@@ -92,6 +95,8 @@ class DirectAudioReceiveConsumer final : public ::ASFW::Isoch::IIsochReceiveCons
         kSytCadenceRejected,
         kClockAnchorRejected,
         kTransmitClockRebase,
+        kDigi003PacketSize,
+        kDigi003DbcDiscontinuity,
     };
 
     struct ReplayResetContext final {
@@ -104,6 +109,17 @@ class DirectAudioReceiveConsumer final : public ::ASFW::Isoch::IIsochReceiveCons
         uint32_t observedCycleOrdinal{0};
         uint32_t packetStatus{0};
         uint64_t sampleFrame{0};
+        uint32_t cip0{0};
+        uint32_t cip1{0};
+        uint32_t expectedDbc{0};
+        uint32_t observedDbc{0};
+        uint32_t receivePrefix0{0};
+        uint32_t receivePrefix1{0};
+        uint32_t firstSlot{0};
+        uint32_t firstPcm{0};
+        uint32_t lastWord{0};
+        uint16_t transferStatus{0};
+        uint16_t residualCount{0};
     };
 
     [[nodiscard]] static const char* ReplayResetReasonName(ReplayResetReason reason) noexcept;
@@ -139,6 +155,7 @@ class DirectAudioReceiveConsumer final : public ::ASFW::Isoch::IIsochReceiveCons
 
     ::ASFW::Audio::Runtime::IDirectAudioBindingSource* bindingSource_{nullptr};
     uint64_t lastBindingGeneration_{0};
+    uint64_t consoleStreamToken_{0};
     Configuration configuration_{};
     ::ASFW::AudioEngine::Direct::DirectInputWriter inputWriter_{};
     ::ASFW::AudioEngine::Direct::Rx::RxAudioPacketProcessor processor_{inputWriter_};
@@ -186,6 +203,10 @@ class DirectAudioReceiveConsumer final : public ::ASFW::Isoch::IIsochReceiveCons
     ::ASFW::Audio::Wire::RawPcm24In32RxPayloadCodec rawPcmCodec_{};
     ::ASFW::Audio::Wire::RawPcm24Upper24In32LEPayloadCodec rawUpper24LeCodec_{};
     const ::ASFW::Audio::IRxPayloadCodec* payloadCodec_{nullptr};
+    ::ASFW::Audio::Digi003::Digi003RxPayloadCodec digi003Codec_;
+    std::optional<uint8_t> digi003NextDbc_;
+    uint32_t digi003ContinuousPackets_{0};
+    uint64_t digi003DbcRebases_{0};
 
 };
 

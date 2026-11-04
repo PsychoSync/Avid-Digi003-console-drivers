@@ -99,6 +99,7 @@ public:
      * @param outCycleTimer Raw FireWire cycle timer value from hardware.
      */
     virtual kern_return_t GetCycleTimePair(uint64_t* outHostTimeMid, uint32_t* outCycleTimer);
+    virtual kern_return_t ReadHostSourceNode(uint32_t* outNode);
 
     // OSAction-targeted one-way notification: bypasses the nub control queue.
     virtual void TxPreparationReady(OSAction* action TARGET,

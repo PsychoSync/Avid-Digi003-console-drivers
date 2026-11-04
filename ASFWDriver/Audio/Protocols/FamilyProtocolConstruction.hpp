@@ -31,6 +31,7 @@ class ITimerScheduler;
 namespace ASFW::Audio::DICE {
 class DiceNotificationRouter;
 }
+namespace ASFW::Audio::Digi003 { class Digi003Notifications; }
 
 namespace ASFW::Audio {
 
@@ -46,7 +47,8 @@ namespace ASFW::Audio {
     ::ASFW::CMP::CMPClient* cmpClient = nullptr,
     Scheduling::ITimerScheduler* timerScheduler = nullptr,
     DICE::DiceNotificationRouter* diceNotifications = nullptr,
-    bool isS800 = false
+    bool isS800 = false,
+    Digi003::Digi003Notifications* digi003Notifications = nullptr
 );
 
 } // namespace ASFW::Audio

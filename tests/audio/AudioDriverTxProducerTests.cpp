@@ -23,6 +23,8 @@
 #include "Audio/DriverKit/Config/AVC/MAudioSpecialProfile.hpp"
 #include "Audio/DriverKit/Config/DICE/DiceProfile.hpp"
 #include "Audio/DriverKit/Config/MOTU/MotuProfile.hpp"
+#include "Audio/DriverKit/Config/Digi003/Digi003Profile.hpp"
+#include "Audio/Protocols/Digi003/Digi003StreamGeometry.hpp"
 #include "Audio/DriverKit/Config/ResolvedStreamConfig.hpp"
 #include "DeviceProfiles/Audio/AudioDeviceCatalog.hpp"
 #include "Isoch/Core/IsochTxQueue.hpp"
@@ -198,6 +200,18 @@ public:
             return false;
         }
         txConfig.sampleRate = sampleRateHz;
+        if (!ivars_.device.rateFormationCandidates.empty()) {
+            const auto geometry = ASFW::Encoding::AmdtpRateGeometryForSampleRate(sampleRateHz);
+            if (!geometry) return false;
+            txConfig.streamMode = ASFW::Encoding::StreamMode::kNonBlocking;
+            txConfig.framesPerDataPacket = geometry->nominalFramesPerCycle;
+            txConfig.fdf = geometry->fdf;
+        }
+        if (profile.TxWireFormat() == ASFW::Encoding::AudioWireFormat::kDigi003 &&
+            ASFW::Audio::Digi003::kTxRxCadenceEnabled) {
+            txConfig.framesPerDataPacket =
+                ASFW::Audio::Digi003::Digi003TxPacketProducer::MaximumFrames(sampleRateHz);
+        }
         sampleRate_ = sampleRateHz;
         pcmChannels_ = txConfig.pcmChannels;
         dbs_ = txConfig.dbs;
@@ -741,6 +755,163 @@ const Capture::Event* FirstCapturedHostPacket() {
 // 0.5 s of bus time: two ring laps past the 1696-packet prefill, and well
 // past the ~780-cycle point where the FW-255 failure stopped IT.
 constexpr uint64_t kSteadyStatePackets = 4000;
+
+TEST(AudioDriverTxProducerTests, Digi003PrefillAndSteadyStateSendDataWithoutSytReplay) {
+    ASFW::Isoch::Audio::Digi003Profile profile;
+    for (const auto rate : {44100U, 48000U, 88200U, 96000U}) {
+        SCOPED_TRACE(rate);
+        TxProducerRig rig;
+        const auto channels = *ASFW::Audio::Digi003::PcmChannels(rate);
+        const auto geometry = *ASFW::Encoding::AmdtpRateGeometryForSampleRate(rate);
+        rig.Ivars().device.rateFormationCandidates = ASFW::Audio::Digi003::SessionFormations();
+        const auto& formation = channels == 18 ? rig.Ivars().device.rateFormationCandidates.front()
+            : rig.Ivars().device.rateFormationCandidates.back();
+        rig.SetResolvedPlayback({.pcmChannels = channels, .am824Slots = channels + 1U,
+            .pcmSlotMap = formation.playback.front().pcmSlots,
+            .hasPcmSlotMap = true});
+        ASSERT_TRUE(rig.Start(profile, ProfileBuilderId::Digi003, rate));
+        rig.CheckFinality();
+        ASSERT_TRUE(rig.RunPackets(16000)) << rig.DescribeFault();
+        EXPECT_TRUE(rig.LateWrites().empty());
+        EXPECT_EQ(rig.Control().transmitTimingReady.load(), 1U);
+        uint8_t dbc = 0;
+        uint64_t frames = 0;
+        for (const auto& packet : rig.Wire()) {
+            ASSERT_EQ(packet.bytes[1], channels + 1U);
+            EXPECT_EQ(packet.Syt(), 0xffff);
+            EXPECT_EQ(packet.bytes[5], geometry.fdf);
+            EXPECT_EQ(packet.Dbc(), dbc);
+            const auto count = (packet.bytes.size() - 8U) / ((channels + 1U) * 4U);
+            ASSERT_GE(count, geometry.nominalFramesPerCycle - 1U);
+            ASSERT_LE(count, geometry.nominalFramesPerCycle);
+            frames += count;
+            dbc = static_cast<uint8_t>(dbc + count);
+            EXPECT_EQ(packet.Quadlet(8), 0x80000000U);
+            EXPECT_EQ(packet.Quadlet(12), 0x40000000U);
+        }
+        EXPECT_EQ(frames, rate * 2U);
+    }
+}
+
+TEST(AudioDriverTxProducerTests, Digi003HalWriteIsOwnedAndNeverUsesLateFill) {
+    ASFW::Isoch::Audio::Digi003Profile profile;
+    for (const auto rate : {44100U, 48000U, 88200U, 96000U}) {
+        SCOPED_TRACE(rate);
+        TxProducerRig rig;
+        const auto channels = *ASFW::Audio::Digi003::PcmChannels(rate);
+        auto formations = ASFW::Audio::Digi003::SessionFormations();
+        const auto& formation = rate <= 48000 ? formations.front() : formations.back();
+        rig.SetResolvedPlayback({.pcmChannels = channels, .am824Slots = channels + 1U,
+            .pcmSlotMap = formation.playback.front().pcmSlots, .hasPcmSlotMap = true});
+        rig.Ivars().device.rateFormationCandidates = std::move(formations);
+        ASSERT_TRUE(rig.Start(profile, ProfileBuilderId::Digi003, rate));
+        auto& ivars = rig.Ivars();
+        ASSERT_NE(ivars.runtime.digi003Tx, nullptr);
+        const auto first = ivars.runtime.digi003Tx->NextFrame();
+        const uint32_t capacity = rate <= 48000 ? 12288 : 24576;
+        std::vector<float> output(capacity * channels, 0.5f);
+        auto& memory = ivars.runtime.directAudioGraph.memory;
+        memory.outputBase = output.data();
+        memory.outputChannels = channels;
+        memory.outputFrameCapacity = capacity;
+        ASSERT_TRUE(ASFW::Audio::DriverKit::HandleOutputWriteEnd(
+            ivars, rig.MutableControl(), first, 1'000'000, 12288));
+        std::fill(output.begin(), output.end(), -0.5f);
+        ASFW::Audio::DriverKit::FillTransmitPayloads(ivars);
+        rig.CheckFinality();
+        ASSERT_TRUE(rig.RunPackets(2000)) << rig.DescribeFault();
+        EXPECT_TRUE(rig.LateWrites().empty());
+        ASFW::Audio::Digi003::Digi003PlaybackCodec oracle;
+        ASSERT_TRUE(oracle.Configure(rate));
+        size_t contentPackets = 0;
+        for (const auto& packet : rig.Wire()) {
+            if (packet.index < Geometry::kTxSharedSlotPackets) continue;
+            const auto frames = (packet.bytes.size() - 8U) / ((channels + 1U) * 4U);
+            std::vector<int32_t> pcm(frames * channels, 4194304);
+            std::vector<uint8_t> bytes(packet.bytes.size() - 8U);
+            ASSERT_TRUE(oracle.EncodeFrames(pcm, frames, bytes));
+            EXPECT_TRUE(std::equal(bytes.begin(), bytes.end(), packet.bytes.begin() + 8));
+            ++contentPackets;
+        }
+        EXPECT_GT(contentPackets, 0U);
+    }
+}
+
+TEST(AudioDriverTxProducerTests, Digi003ReplaysVariableRxCountsThroughImmutableTransportSlots) {
+    if (!ASFW::Audio::Digi003::kTxRxCadenceEnabled) GTEST_SKIP() << "requires opt-in cadence";
+    ASFW::Isoch::Audio::Digi003Profile profile;
+    TxProducerRig rig;
+    auto formations = ASFW::Audio::Digi003::SessionFormations();
+    rig.SetResolvedPlayback({.pcmChannels = 18, .am824Slots = 19,
+        .pcmSlotMap = formations.front().playback.front().pcmSlots, .hasPcmSlotMap = true});
+    rig.Ivars().device.rateFormationCandidates = std::move(formations);
+    ASSERT_TRUE(rig.Start(profile, ProfileBuilderId::Digi003, 48000));
+    auto& replay = rig.MutableControl().rxSequenceReplay;
+    constexpr std::array<uint16_t, 8> counts{0, 5, 7, 6, 6, 6, 6, 6};
+    uint64_t rxFrame = 1000000;
+    const auto publish = [&](uint32_t count) {
+        replay.Publish({.firstAudioFrame = rxFrame, .dataBlocks = static_cast<uint16_t>(count)});
+        rxFrame += count;
+    };
+    for (uint32_t i = 0; i < ASFW::Audio::Runtime::RxSequenceReplayState::kReadDelay; ++i)
+        publish(counts[i % counts.size()]);
+    ASSERT_TRUE(replay.MarkEstablished());
+    rig.CheckFinality();
+    for (uint32_t batch = 0; batch < 1000; ++batch) {
+        for (auto count : counts) publish(count);
+        ASSERT_TRUE(rig.RunPackets(counts.size())) << rig.DescribeFault();
+    }
+    EXPECT_TRUE(rig.LateWrites().empty());
+    uint8_t dbc = 0;
+    for (const auto& packet : rig.Wire()) {
+        const auto count = packet.index < Geometry::kTxSharedSlotPackets ? 6U
+            : counts[packet.index % counts.size()];
+        ASSERT_EQ(packet.bytes.size(), 8U + count * 19U * 4U) << packet.index;
+        EXPECT_EQ(packet.Dbc(), dbc);
+        EXPECT_EQ(packet.Syt(), 0xffff);
+        dbc = static_cast<uint8_t>(dbc + count);
+    }
+    EXPECT_GT(rig.Ivars().runtime.digi003Tx->Cadence().ReplayedPackets(), 5000U);
+    EXPECT_EQ(rig.Ivars().runtime.digi003Tx->Cadence().NominalPackets(), 0U);
+}
+
+TEST(AudioDriverTxProducerTests, Digi003HalDiscontinuityDoesNotFaultAndFatalHandoffIsLatchedOnce) {
+    ASFW::Isoch::Audio::Digi003Profile profile;
+    TxProducerRig rig;
+    auto formations = ASFW::Audio::Digi003::SessionFormations();
+    const auto& formation = formations.front();
+    rig.SetResolvedPlayback({.pcmChannels = 18, .am824Slots = 19,
+        .pcmSlotMap = formation.playback.front().pcmSlots, .hasPcmSlotMap = true});
+    rig.Ivars().device.rateFormationCandidates = std::move(formations);
+    ASSERT_TRUE(rig.Start(profile, ProfileBuilderId::Digi003, 44100));
+    auto& ivars = rig.Ivars();
+    auto& control = rig.MutableControl();
+    const auto first = ivars.runtime.digi003Tx->NextFrame();
+    std::vector<float> output(12288 * 18, 0.5f);
+    auto& memory = ivars.runtime.directAudioGraph.memory;
+    memory.outputBase = output.data();
+    memory.outputChannels = 18;
+    memory.outputFrameCapacity = 12288;
+    for (const auto offset : {0U, 513U, 1000U, 1000U}) {
+        ASSERT_TRUE(ASFW::Audio::DriverKit::HandleOutputWriteEnd(
+            ivars, control, first + offset, 1'000'000, 512));
+    }
+    EXPECT_EQ(control.fatalGeneration.load(), 0U);
+    EXPECT_TRUE(ivars.runtime.txActive.load());
+    EXPECT_EQ(ivars.runtime.txSlotProvider.queueControl->statusWord.load(),
+              IsochTxQueueStatus::kRunning);
+    EXPECT_FALSE(ASFW::Audio::DriverKit::HandleOutputWriteEnd(
+        ivars, control, first + 20000, 1'000'000, 512));
+    EXPECT_EQ(control.fatalGeneration.load(), 1U);
+    EXPECT_FALSE(ivars.runtime.txActive.load());
+    EXPECT_EQ(ivars.runtime.txSlotProvider.queueControl->statusWord.load(),
+              IsochTxQueueStatus::kProducerFault);
+    const auto written = control.client.OutputWrittenEndFrame();
+    EXPECT_FALSE(ASFW::Audio::DriverKit::HandleOutputWriteEnd(
+        ivars, control, first + 20512, 1'000'000, 512));
+    EXPECT_EQ(control.fatalGeneration.load(), 1U);
+    EXPECT_EQ(control.client.OutputWrittenEndFrame(), written);
+}
 
 TEST(AudioDriverTxProducerTests, MAudio1814SurvivesSteadyStateAndMatchesCapture) {
     const auto* captured = FirstCapturedHostPacket();

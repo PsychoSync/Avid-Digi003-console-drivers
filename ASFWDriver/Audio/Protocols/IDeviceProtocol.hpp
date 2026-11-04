@@ -138,6 +138,12 @@ public:
     /// `avcUnit` is the device's AV/C unit (owned: the audio nub calls in on its
     /// own queue), or null for a device without AV/C. Every frame goes through
     /// IAvcUnit::Submit, which checks the route and the command allowlist.
+    [[nodiscard]] virtual bool CanUpdateRuntimeRoute(const Discovery::DeviceRouteToken&) const noexcept {
+        return true;
+    }
+    [[nodiscard]] virtual IOReturn ReadHostSourceNode(uint32_t&) const noexcept {
+        return kIOReturnUnsupported;
+    }
     virtual void UpdateRuntimeContext(const Discovery::DeviceRouteToken& route,
                                       std::shared_ptr<ASFW::AVC::IAvcUnit> avcUnit) {
         (void)route;

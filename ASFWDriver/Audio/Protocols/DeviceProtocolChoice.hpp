@@ -55,6 +55,7 @@ enum class AudioBackendKind : uint8_t {
     Dice,
     MotuRegister,
     RmeRegister,
+    Digi003,
 };
 
 [[nodiscard]] std::optional<AudioBackendKind>

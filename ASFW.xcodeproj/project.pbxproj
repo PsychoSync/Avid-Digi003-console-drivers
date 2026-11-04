@@ -312,6 +312,7 @@
 		855C860D37FFA942DB0938B1 /* MCPRegisterToolsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8B37D833E534E717518D363 /* MCPRegisterToolsTests.swift */; };
 		8627DA75B13D2FDBF0F9240C /* MCPSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC389C347FC4129A24CD6B55 /* MCPSettingsView.swift */; };
 		86AAAB1DA5BB95E96BAFFBB7 /* ASFWMCPBeBoBTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = 077468963C2F7E7BB91E28CB /* ASFWMCPBeBoBTools.swift */; };
+		86F50630744B6E9526CAC99D /* Digi003ConsoleInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F4E72CAE3184AAD2CE5643F /* Digi003ConsoleInput.swift */; };
 		87061D381FC697598C58D9DE /* LogRing.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 003D261C038E0434E7A8B214 /* LogRing.cpp */; };
 		871EA272C6D2FB5A892E3217 /* AudioNubPublisher.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B7E5492B36B350E48E9214A8 /* AudioNubPublisher.cpp */; };
 		8800EA1851CF85BCC46AD35E /* RomExplorerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFA374405CB437F912867561 /* RomExplorerView.swift */; };
@@ -486,7 +487,9 @@
 		D2C8FB86DE8AB0063A69E56A /* SBP2CommandORB.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2DA84B1F4EAB73C84D2D641 /* SBP2CommandORB.cpp */; };
 		D2DBAA4AD7BBF22C8B98212E /* ASFWAudioNub.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6EB88688A5EBCB3D1D6C5AE7 /* ASFWAudioNub.cpp */; };
 		D427C100BC762535624F8ED3 /* AudioAnalysisKernelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E4CE43339E4E0EB92A85D1D /* AudioAnalysisKernelTests.swift */; };
+		D4AB864F76FDBB170A8144D6 /* Digi003SurfaceCommandTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45FDB60D6ED68DB042453CEB /* Digi003SurfaceCommandTests.swift */; };
 		D5AEEF85459130560D7E31DB /* AudioAnalysisEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 040B840880B496BDE24BB98F /* AudioAnalysisEngineTests.swift */; };
+		D5B01E5965A22E89EA167FA4 /* Digi003SurfaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D02E7A523C49452CE67FB6F /* Digi003SurfaceView.swift */; };
 		D5D557B2656B33436FB6738E /* DiagnosticLogger.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A0E0D97FF84E232385D15DE6 /* DiagnosticLogger.cpp */; };
 		D69AA3B79E163BA1094486B3 /* ASFWMCPAvcFcpTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = B808B46CF106706A04C126DB /* ASFWMCPAvcFcpTools.swift */; };
 		D6B8EFA8F2491BFB33A629BE /* MidiEndpointCapabilities.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B07148100E98C861CE339219 /* MidiEndpointCapabilities.cpp */; };
@@ -612,6 +615,7 @@
 		014A17CB7700D5C50E88C21F /* FireWireBusPort.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = FireWireBusPort.hpp; sourceTree = "<group>"; };
 		016CF324286C8BA2DE5574F4 /* TransactionRetry.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = TransactionRetry.hpp; sourceTree = "<group>"; };
 		018751CF8CA051FDDE9B2B06 /* ASFWAudioDriverControls.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ASFWAudioDriverControls.cpp; sourceTree = "<group>"; };
+		01AAA6E6C9D30869AF536C5F /* Digi003HostSession.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Digi003HostSession.hpp; sourceTree = "<group>"; };
 		020F14C4AC2D07707A5AA226 /* ASFWAudioDevice.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ASFWAudioDevice.cpp; sourceTree = "<group>"; };
 		02144B4C4EA2BAF93390486A /* HardwareSampleTimeline.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = HardwareSampleTimeline.hpp; sourceTree = "<group>"; };
 		021477BCBD7A3E42B501978F /* AudioSessions.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = AudioSessions.hpp; sourceTree = "<group>"; };
@@ -642,6 +646,7 @@
 		070831F2CFF382CA4A41D45E /* InfoRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfoRow.swift; sourceTree = "<group>"; };
 		070AC8A37A94176E7AACEFF0 /* ControllerCore.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ControllerCore.cpp; sourceTree = "<group>"; };
 		077468963C2F7E7BB91E28CB /* ASFWMCPBeBoBTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ASFWMCPBeBoBTools.swift; sourceTree = "<group>"; };
+		07A405C671A71A410C12BA34 /* Digi003SurfaceCommand.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Digi003SurfaceCommand.hpp; sourceTree = "<group>"; };
 		07B7F13F52B17DD428DE1075 /* AM824Encoder.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = AM824Encoder.hpp; sourceTree = "<group>"; };
 		082365EC0A2179FE6E92F668 /* IFireWireBusOps.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = IFireWireBusOps.hpp; sourceTree = "<group>"; };
 		085E293B355972A526119BCA /* DiceProfile.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = DiceProfile.hpp; sourceTree = "<group>"; };
@@ -667,6 +672,7 @@
 		0CAB84610B4928A1A1FBCA20 /* MackieOnyx400FProfile.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MackieOnyx400FProfile.hpp; sourceTree = "<group>"; };
 		0CAD6C89CA15A16B87FE87CF /* SBP2PageTable.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = SBP2PageTable.hpp; sourceTree = "<group>"; };
 		0CD134ED5E9A65D7A8A6943D /* AvcDeviceHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvcDeviceHeader.swift; sourceTree = "<group>"; };
+		0CDBBF8926396DB48DD400C2 /* Digi003DeviceProtocol.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Digi003DeviceProtocol.hpp; sourceTree = "<group>"; };
 		0D0166324F7667585F28B95B /* ROMScanner.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ROMScanner.hpp; sourceTree = "<group>"; };
 		0D264DCA6E0A2799CC954891 /* ConfigROMHandler.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ConfigROMHandler.hpp; sourceTree = "<group>"; };
 		0D3B65B0B131441C74E60F71 /* AudioConsoleRackBank.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioConsoleRackBank.swift; sourceTree = "<group>"; };
@@ -701,6 +707,7 @@
 		1301C9CE4C3BF9D915E506C2 /* TransactionManager.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = TransactionManager.hpp; sourceTree = "<group>"; };
 		13E4A99C9F9E4E651BF58F7E /* ROMReader.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ROMReader.hpp; sourceTree = "<group>"; };
 		143C673434E115925D0773AB /* Apogee.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Apogee.hpp; sourceTree = "<group>"; };
+		148283C6015C54583D3BF42E /* Digi003FamilyAdapter.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Digi003FamilyAdapter.hpp; sourceTree = "<group>"; };
 		148E057D1070ECFFC554CF52 /* SPro24DspProtocol.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SPro24DspProtocol.cpp; sourceTree = "<group>"; };
 		14A48146D68B8E79531727C2 /* AvcUnitModel.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = AvcUnitModel.hpp; sourceTree = "<group>"; };
 		14C0BF14E3BF6243C8B6B04B /* BufferRing.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = BufferRing.cpp; sourceTree = "<group>"; };
@@ -711,6 +718,7 @@
 		15835116B43BF0DCF553C721 /* IsochReceiveContext.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = IsochReceiveContext.cpp; sourceTree = "<group>"; };
 		15ABDCE9BEA3AEE511E5ADB1 /* IControlProvider.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = IControlProvider.hpp; sourceTree = "<group>"; };
 		15B0A21ABF565ABB7B8F3166 /* rtl_core.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = rtl_core.h; sourceTree = "<group>"; };
+		15B6F3C4D92FC294500B5298 /* Digi003PlaybackCodec.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Digi003PlaybackCodec.hpp; sourceTree = "<group>"; };
 		164B3D3E4F3CDD56A801EB18 /* DriverModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriverModels.swift; sourceTree = "<group>"; };
 		166D6F3ED78445ED40559CF3 /* DiagnosticsHandler.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DiagnosticsHandler.cpp; sourceTree = "<group>"; };
 		16B11C3B77C3B4EDDD3C0146 /* AnalyzerRenderSubmissionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyzerRenderSubmissionTests.swift; sourceTree = "<group>"; };
@@ -726,6 +734,7 @@
 		1838D0D3055EE6212E5C7F9B /* BufferRing.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = BufferRing.hpp; sourceTree = "<group>"; };
 		1932C4C160049A88CF72FC9A /* IsochHandler.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = IsochHandler.hpp; sourceTree = "<group>"; };
 		19D1BBF77FBBD5C0E848DFCC /* ASFWMCPTestGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ASFWMCPTestGate.swift; sourceTree = "<group>"; };
+		19D7D2527B73EC2E25EC438F /* AsyncWatchdogPolicy.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = AsyncWatchdogPolicy.hpp; sourceTree = "<group>"; };
 		1A659E6F5865070706C22D40 /* ASFWAudioDriverOutputWrite.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ASFWAudioDriverOutputWrite.cpp; sourceTree = "<group>"; };
 		1A7429E4FB1ED19779350B84 /* IRMAllocationManager.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = IRMAllocationManager.cpp; sourceTree = "<group>"; };
 		1ADEB88C26F27428F79D86B4 /* ControllerCoreDiscovery.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ControllerCoreDiscovery.cpp; sourceTree = "<group>"; };
@@ -733,16 +742,19 @@
 		1C12C1C06AF92442230E4C87 /* DeviceConfigurationStateMachine.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DeviceConfigurationStateMachine.cpp; sourceTree = "<group>"; };
 		1CB9EEFFA4995AF78C48B94E /* DriverKitSessionScheduler.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DriverKitSessionScheduler.cpp; sourceTree = "<group>"; };
 		1CCE2C840067FC2F7C1DB44C /* ASFWParameterBooleanControl.iig */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.iig; path = ASFWParameterBooleanControl.iig; sourceTree = "<group>"; };
+		1D02E7A523C49452CE67FB6F /* Digi003SurfaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Digi003SurfaceView.swift; sourceTree = "<group>"; };
 		1D3213E40BA26996BF13A9BE /* MAudioClockSourcePolicy.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MAudioClockSourcePolicy.hpp; sourceTree = "<group>"; };
 		1D721FCF568B04B9AFD9DB65 /* PostResetTiming.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = PostResetTiming.hpp; sourceTree = "<group>"; };
 		1DC9C3863E2E23A2E1EACC27 /* FireWireBusImpl.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FireWireBusImpl.cpp; sourceTree = "<group>"; };
 		1DF4367160A96ED607F98D15 /* BeBoBProtocol.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = BeBoBProtocol.hpp; sourceTree = "<group>"; };
+		1E4C8E66C78CF9BC6A4A472B /* Digi003Profile.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Digi003Profile.hpp; sourceTree = "<group>"; };
 		1E5A1B83512229A46CB6F95A /* AvcProbeAdmission.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = AvcProbeAdmission.hpp; sourceTree = "<group>"; };
 		1E7911FF150E3B798B0C9E2C /* DiceReceiverDump.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceReceiverDump.swift; sourceTree = "<group>"; };
 		1EC402D174772131763F8136 /* UmpTypes.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = UmpTypes.hpp; sourceTree = "<group>"; };
 		1EC9CA965BBAB9A20B4F53AA /* SpectrogramTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpectrogramTests.swift; sourceTree = "<group>"; };
 		1EDC75C9849121115A57DC22 /* AvcControlProjection.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = AvcControlProjection.hpp; sourceTree = "<group>"; };
 		1F01A2AE881C63197695A0F1 /* DriverConnectorModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriverConnectorModels.swift; sourceTree = "<group>"; };
+		1F4E72CAE3184AAD2CE5643F /* Digi003ConsoleInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Digi003ConsoleInput.swift; sourceTree = "<group>"; };
 		1FBCE23C33F1D62789320910 /* OverviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverviewView.swift; sourceTree = "<group>"; };
 		1FDB8647A393A23D7AC3A493 /* RxCaptureChannelMap.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = RxCaptureChannelMap.hpp; sourceTree = "<group>"; };
 		2091230AA237991CD12A881E /* ROMScanSessionDetails.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ROMScanSessionDetails.cpp; sourceTree = "<group>"; };
@@ -753,6 +765,7 @@
 		21FB9FDC375783D10ABB6F09 /* DirectRxFormatDescriptor.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = DirectRxFormatDescriptor.hpp; sourceTree = "<group>"; };
 		22C91AEBCAF58C33C448CCCD /* OxfwParamsEngine.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = OxfwParamsEngine.hpp; sourceTree = "<group>"; };
 		22DFF4335B949C2A6FA779B7 /* DeviceIdentityMatch.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = DeviceIdentityMatch.hpp; sourceTree = "<group>"; };
+		22FFED8908C0F466F101802B /* Digi003Notifications.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Digi003Notifications.hpp; sourceTree = "<group>"; };
 		23130F22D24FA480FBA44A91 /* MetalSpectrumView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalSpectrumView.swift; sourceTree = "<group>"; };
 		2318CA8F9F8F559EA124AC2B /* MCPTestGateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPTestGateTests.swift; sourceTree = "<group>"; };
 		2324330C8B2EA21FDFCB5FDC /* DirectAudioReceiveConsumer.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DirectAudioReceiveConsumer.cpp; sourceTree = "<group>"; };
@@ -845,12 +858,14 @@
 		32CC29E09230667E7F45FE30 /* SpeedMapService.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = SpeedMapService.hpp; sourceTree = "<group>"; };
 		33B240476E6D888462326806 /* DiceNotificationRouter.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = DiceNotificationRouter.hpp; sourceTree = "<group>"; };
 		33CC3FB7AA2E01ED66277C9B /* AsyncSubsystem.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = AsyncSubsystem.hpp; sourceTree = "<group>"; };
+		33D9446F7E9D224EA9F73015 /* Digi003ProductionTx.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Digi003ProductionTx.hpp; sourceTree = "<group>"; };
 		33EB223AE933093CF1ADC898 /* SpectrumFFTLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpectrumFFTLayout.swift; sourceTree = "<group>"; };
 		34024D4F8598E5375EEBFFD2 /* HbaTaskPolicy.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = HbaTaskPolicy.hpp; sourceTree = "<group>"; };
 		3419816629038396D3B04B06 /* ConfigROMTypes.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ConfigROMTypes.hpp; sourceTree = "<group>"; };
 		341DBC12A21819E767B1639B /* GenerationTracker.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = GenerationTracker.hpp; sourceTree = "<group>"; };
 		34521E368635CF3AB114D33F /* FirefaceDeviceProtocol.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = FirefaceDeviceProtocol.hpp; sourceTree = "<group>"; };
 		345BBBD2B26FC4924A62A109 /* SessionClock.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = SessionClock.hpp; sourceTree = "<group>"; };
+		3499A3DB6D01B8600E79018F /* Digi003StreamGeometry.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Digi003StreamGeometry.hpp; sourceTree = "<group>"; };
 		34AA51AFA01B0332C83FBD56 /* AudioStreamMemory.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = AudioStreamMemory.hpp; sourceTree = "<group>"; };
 		34ABE94694B100B9B628072C /* DriverLogViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriverLogViewModel.swift; sourceTree = "<group>"; };
 		34F8FD7C181607ACAC9FE621 /* FireWireRxPort.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = FireWireRxPort.hpp; sourceTree = "<group>"; };
@@ -918,6 +933,7 @@
 		418F9E42C9EE3727D3BC4E12 /* ASFWMCPDiceRegisterMapTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ASFWMCPDiceRegisterMapTests.swift; sourceTree = "<group>"; };
 		41B725869FCC9C4B31154713 /* TopologyViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopologyViewModel.swift; sourceTree = "<group>"; };
 		422A112B4666B20A04B000CD /* ApogeeTypes.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ApogeeTypes.hpp; sourceTree = "<group>"; };
+		4274D84507FBA74AD623A355 /* Digi003ConsoleTransmit.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Digi003ConsoleTransmit.hpp; sourceTree = "<group>"; };
 		42FD0F9803524954295461C0 /* ASFWMCPDriverControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ASFWMCPDriverControl.swift; sourceTree = "<group>"; };
 		43172195D735B52248931A44 /* CyclePolicyCoordinator.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CyclePolicyCoordinator.cpp; sourceTree = "<group>"; };
 		43359B0FF771906DB148DBFB /* TopologyWireFormats.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = TopologyWireFormats.hpp; sourceTree = "<group>"; };
@@ -934,6 +950,7 @@
 		45233D4DE93D9F9C45996501 /* AudioConsoleRackDivider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioConsoleRackDivider.swift; sourceTree = "<group>"; };
 		458810E064D7C77B0F41B77D /* ROMScanSession.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ROMScanSession.cpp; sourceTree = "<group>"; };
 		45B16280BCB222CDD3CDEE11 /* IAudioDeviceProfile.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = IAudioDeviceProfile.hpp; sourceTree = "<group>"; };
+		45FDB60D6ED68DB042453CEB /* Digi003SurfaceCommandTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Digi003SurfaceCommandTests.swift; sourceTree = "<group>"; };
 		46130AD5DDDF8E8B28EFF996 /* DICETransaction.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DICETransaction.cpp; sourceTree = "<group>"; };
 		464AB52637CF57CACC227A9F /* CoreAudioProjection.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CoreAudioProjection.cpp; sourceTree = "<group>"; };
 		4664D9D7CFDFCE96A7EB8CA4 /* AudioPropertyKeys.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = AudioPropertyKeys.hpp; sourceTree = "<group>"; };
@@ -971,6 +988,7 @@
 		4E6D265FDA3053C9C478140C /* AudioFunctionBlock.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = AudioFunctionBlock.hpp; sourceTree = "<group>"; };
 		4EAC9531EBCD3BFCC5274B38 /* ATContextBase.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ATContextBase.hpp; sourceTree = "<group>"; };
 		4EC8698592218CE869026E8E /* IRMTypes.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = IRMTypes.hpp; sourceTree = "<group>"; };
+		4EDE5A4BAD53C078EA465098 /* Digi003Registers.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Digi003Registers.hpp; sourceTree = "<group>"; };
 		4EEA4EE57D47F56B52411928 /* ASFWAudioDriverTeardown.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ASFWAudioDriverTeardown.cpp; sourceTree = "<group>"; };
 		4F17D141D9D8F19E56E16DB9 /* ATTrace.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ATTrace.cpp; sourceTree = "<group>"; };
 		4F41F897196D5CBFC6F57856 /* ControlSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlSnapshotTests.swift; sourceTree = "<group>"; };
@@ -1023,6 +1041,7 @@
 		582742484D61634C43CE6873 /* BusResetWireFormats.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = BusResetWireFormats.hpp; sourceTree = "<group>"; };
 		582D5F842C386CB0E1695C0F /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
 		5895CBC06B0A0D710B30B86D /* RtlMeasurementRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RtlMeasurementRunner.swift; sourceTree = "<group>"; };
+		59DD0BAEA9AE4E905EB817D4 /* Digi003TxPacketProducer.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Digi003TxPacketProducer.hpp; sourceTree = "<group>"; };
 		59E5457F9203C72E40C4F72C /* AvcGraphBuilder.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = AvcGraphBuilder.cpp; sourceTree = "<group>"; };
 		5A313DFDC45EA360D7C53492 /* MotuNotificationMailbox.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MotuNotificationMailbox.hpp; sourceTree = "<group>"; };
 		5A48BB418AED6FDF98DAD440 /* DuplexIRMReservations.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = DuplexIRMReservations.hpp; sourceTree = "<group>"; };
@@ -1043,6 +1062,7 @@
 		5F6A02E92C4C72FC971372F7 /* Topology.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Topology.hpp; sourceTree = "<group>"; };
 		5F77253A7A236EFB0ECDE1C1 /* DeviceDiscoveryHandler.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = DeviceDiscoveryHandler.hpp; sourceTree = "<group>"; };
 		5FB5C0A58E95DBC92C872879 /* WatchdogCoordinator.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = WatchdogCoordinator.cpp; sourceTree = "<group>"; };
+		5FF15AA0A201EA7362C8091D /* Digi003CaptureCodec.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Digi003CaptureCodec.hpp; sourceTree = "<group>"; };
 		6007128B9E798C5BAE3BD26B /* IIsochDMAMemory.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = IIsochDMAMemory.hpp; sourceTree = "<group>"; };
 		6017803114CDFE54802701D0 /* ASFWAudioDevice.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ASFWAudioDevice.hpp; sourceTree = "<group>"; };
 		601C29508A5C112F4157A708 /* AudioRtCounters.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = AudioRtCounters.hpp; sourceTree = "<group>"; };
@@ -1143,6 +1163,7 @@
 		71D6784D5EAE51E7FAFD0A6D /* MotuRxTiming.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MotuRxTiming.hpp; sourceTree = "<group>"; };
 		72430D632F4DD63789EC2EA5 /* DriverContext.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = DriverContext.hpp; sourceTree = "<group>"; };
 		7244ECF34A6763BB88ACA847 /* AM824Decoder.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = AM824Decoder.hpp; sourceTree = "<group>"; };
+		72BD771DA6EADBC35AC3B6AD /* Digi003ConsoleCapture.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Digi003ConsoleCapture.hpp; sourceTree = "<group>"; };
 		72BE64F16BB205405D7F37A1 /* IsochTypes.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = IsochTypes.hpp; sourceTree = "<group>"; };
 		72FA89D58C5F736BB4D4A8E4 /* AudioGeometryObservers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioGeometryObservers.swift; sourceTree = "<group>"; };
 		7310EEF238C732BC871BF56B /* ASFWLogCategoryDescriptor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ASFWLogCategoryDescriptor.swift; sourceTree = "<group>"; };
@@ -1194,6 +1215,7 @@
 		7C7EC784227DD7609E59FC56 /* AVCMusicCapabilities.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = AVCMusicCapabilities.hpp; sourceTree = "<group>"; };
 		7CFDFB4BC5CA4647D4A6B157 /* AvcReportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvcReportView.swift; sourceTree = "<group>"; };
 		7D36DF0EFC20F7D63E972AF4 /* AnalyzerDisplaySmootherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyzerDisplaySmootherTests.swift; sourceTree = "<group>"; };
+		7D37014F875867EC1452B845 /* Digi003BuildPolicy.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Digi003BuildPolicy.hpp; sourceTree = "<group>"; };
 		7D452693517D04B0FD0E522A /* GenericAvcProtocol.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = GenericAvcProtocol.hpp; sourceTree = "<group>"; };
 		7D8FA4EACF4B6E55512C76DC /* SpeedPolicy.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = SpeedPolicy.hpp; sourceTree = "<group>"; };
 		7E364CEBE8C0796676F90C2C /* AudioGeometryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioGeometryView.swift; sourceTree = "<group>"; };
@@ -1217,6 +1239,7 @@
 		836FC05D0CFB4B21242C2C23 /* AudioObserverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioObserverView.swift; sourceTree = "<group>"; };
 		83ACA470BDC9FC3701CDEAA8 /* CIPHeaderBuilder.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = CIPHeaderBuilder.hpp; sourceTree = "<group>"; };
 		83B54945C20A1F523BBA72E5 /* BusInspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BusInspectorView.swift; sourceTree = "<group>"; };
+		84126E79D631A5EFD88EA401 /* Digi003PlaybackFifo.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Digi003PlaybackFifo.hpp; sourceTree = "<group>"; };
 		843CA51BDFE95281367C3A8D /* DMASafeCopy.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = DMASafeCopy.hpp; sourceTree = "<group>"; };
 		8485E39E1457C2EA049F4DA7 /* ARContextBase.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ARContextBase.hpp; sourceTree = "<group>"; };
 		8544FF023E801CA773F297ED /* OxfwVendorDependent.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = OxfwVendorDependent.hpp; sourceTree = "<group>"; };
@@ -1262,6 +1285,7 @@
 		8E9CBB2916628C3D10CB2228 /* AmdtpPacketTimeline.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = AmdtpPacketTimeline.hpp; sourceTree = "<group>"; };
 		8EC5A3EFDE5A475EFBC395D1 /* AmdtpTransferDelay.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = AmdtpTransferDelay.hpp; sourceTree = "<group>"; };
 		8EF3F0759559A69BBCABA484 /* ResponseSender.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ResponseSender.cpp; sourceTree = "<group>"; };
+		8F966D71A3F3C7B983EB4AF9 /* Digi003RxPayloadCodec.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Digi003RxPayloadCodec.hpp; sourceTree = "<group>"; };
 		8FB2E35051CCCFD3E4CD6E2F /* SystemLogsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemLogsView.swift; sourceTree = "<group>"; };
 		8FD6309B5F470DF3B44CEFFB /* DiceClockChangeObserver.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = DiceClockChangeObserver.hpp; sourceTree = "<group>"; };
 		8FFC248C26AEF60A5184D251 /* StatusHandler.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = StatusHandler.cpp; sourceTree = "<group>"; };
@@ -1443,6 +1467,7 @@
 		B6FC8F89D537351E9BA9D735 /* ControllerConfig.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ControllerConfig.cpp; sourceTree = "<group>"; };
 		B72D79445AA6DCE3312ACA22 /* DbcCounter.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = DbcCounter.hpp; sourceTree = "<group>"; };
 		B72FF5C14E11A147CC838B5A /* AvcReportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvcReportTests.swift; sourceTree = "<group>"; };
+		B749A565EE9003DC392A191E /* Digi003SurfaceInput.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Digi003SurfaceInput.hpp; sourceTree = "<group>"; };
 		B74AAA0C50CB9FA4E45F13AA /* MotuRxDiagnosticCapture.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MotuRxDiagnosticCapture.hpp; sourceTree = "<group>"; };
 		B75579195E29284CAB4859A6 /* TestHooks.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = TestHooks.cpp; sourceTree = "<group>"; };
 		B773C162575ABBE22D0D4C8A /* DiceDeviceIo.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DiceDeviceIo.cpp; sourceTree = "<group>"; };
@@ -1519,6 +1544,7 @@
 		C690E61167E6B1DCFB0725C2 /* SidebarGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarGroup.swift; sourceTree = "<group>"; };
 		C69AC3B622A686464AF6F6B9 /* DriverContext.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DriverContext.cpp; sourceTree = "<group>"; };
 		C74AAF303233453C6C14A849 /* Validate.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Validate.hpp; sourceTree = "<group>"; };
+		C751565C0ED6036FD755AC33 /* Digi003FamilyDriver.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Digi003FamilyDriver.hpp; sourceTree = "<group>"; };
 		C79124724AED4E250F663ED1 /* MemoryMapView.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MemoryMapView.hpp; sourceTree = "<group>"; };
 		C7C99BEBA907A7F59A00EE5A /* LogCategoryCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogCategoryCatalogTests.swift; sourceTree = "<group>"; };
 		C7F8FF3396C489ABE6CEBD9C /* ControllerCoreInterrupts.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ControllerCoreInterrupts.cpp; sourceTree = "<group>"; };
@@ -1541,6 +1567,7 @@
 		CD72DF267F9204C367E8A973 /* ConfigROMConstants.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ConfigROMConstants.hpp; sourceTree = "<group>"; };
 		CDA4A76AF0336D8F0E016712 /* AsyncSubsystemDiagnostics.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = AsyncSubsystemDiagnostics.cpp; sourceTree = "<group>"; };
 		CDFE4AA53DD0A2F23DDCE20D /* AvcDiagnosticsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvcDiagnosticsTab.swift; sourceTree = "<group>"; };
+		CE1E29466D17AD42A78DA616 /* Digi003DotTransform.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Digi003DotTransform.hpp; sourceTree = "<group>"; };
 		CE3B19C3F3A7667F40119796 /* ASFWMCPOhciTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ASFWMCPOhciTools.swift; sourceTree = "<group>"; };
 		CE6E2B47C0EB78DAD6714F82 /* DMAMemoryManager.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DMAMemoryManager.cpp; sourceTree = "<group>"; };
 		CE866A50169222888AB41211 /* MCPHostedEndToEndTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPHostedEndToEndTests.swift; sourceTree = "<group>"; };
@@ -1685,6 +1712,7 @@
 		E9974B82AFD436D3408D03CB /* AnalyzerLivePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyzerLivePanel.swift; sourceTree = "<group>"; };
 		E9B54CCDCF26B659FF53F079 /* CipHeader.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = CipHeader.hpp; sourceTree = "<group>"; };
 		E9C37A0BA600391EF359F25E /* PcmSlotMap.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = PcmSlotMap.hpp; sourceTree = "<group>"; };
+		E9F513EBA00C34D13629E9FA /* Digi003DeviceControl.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Digi003DeviceControl.hpp; sourceTree = "<group>"; };
 		EA5942033C43CB82BA344B96 /* DVFileWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DVFileWriter.swift; sourceTree = "<group>"; };
 		EA8391764A3F24E64B06F41E /* FF800TransmitStart.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = FF800TransmitStart.hpp; sourceTree = "<group>"; };
 		EA992258F8FADAB3C94226E4 /* Syt.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Syt.hpp; sourceTree = "<group>"; };
@@ -1764,6 +1792,7 @@
 		FE0057D2389E9882DD0915E6 /* LockCommand.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = LockCommand.hpp; sourceTree = "<group>"; };
 		FE0A655B89850ED93F6008C8 /* Syt.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Syt.cpp; sourceTree = "<group>"; };
 		FE37D2D75389D1CAD4D98057 /* ICycleTimeline.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ICycleTimeline.hpp; sourceTree = "<group>"; };
+		FEDBC2FB8B07CD9E6D4EFD49 /* Digi003SurfaceFeedback.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Digi003SurfaceFeedback.hpp; sourceTree = "<group>"; };
 		FEE43DA9F73128A0AAA41E4B /* DVConnectionPlan.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = DVConnectionPlan.hpp; sourceTree = "<group>"; };
 		FF09D65685E88DC69256887D /* FWUnit.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FWUnit.cpp; sourceTree = "<group>"; };
 		FF26B9D9B6DD1E2CD447CB18 /* SaffireMixerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaffireMixerView.swift; sourceTree = "<group>"; };
@@ -1982,6 +2011,14 @@
 				DB1DA298045B14516CA5B40A /* ControlConsoleView.swift */,
 			);
 			path = Console;
+			sourceTree = "<group>";
+		};
+		22322D3AC28FA4AEE41EDA17 /* Digi003 */ = {
+			isa = PBXGroup;
+			children = (
+				1E4C8E66C78CF9BC6A4A472B /* Digi003Profile.hpp */,
+			);
+			path = Digi003;
 			sourceTree = "<group>";
 		};
 		2254C12CF4D1CC75F2B3216B /* Async */ = {
@@ -2214,6 +2251,25 @@
 			path = MAudio;
 			sourceTree = "<group>";
 		};
+		34D2AAF04050505A63D154FE /* Digi003 */ = {
+			isa = PBXGroup;
+			children = (
+				5FF15AA0A201EA7362C8091D /* Digi003CaptureCodec.hpp */,
+				72BD771DA6EADBC35AC3B6AD /* Digi003ConsoleCapture.hpp */,
+				4274D84507FBA74AD623A355 /* Digi003ConsoleTransmit.hpp */,
+				CE1E29466D17AD42A78DA616 /* Digi003DotTransform.hpp */,
+				15B6F3C4D92FC294500B5298 /* Digi003PlaybackCodec.hpp */,
+				84126E79D631A5EFD88EA401 /* Digi003PlaybackFifo.hpp */,
+				33D9446F7E9D224EA9F73015 /* Digi003ProductionTx.hpp */,
+				8F966D71A3F3C7B983EB4AF9 /* Digi003RxPayloadCodec.hpp */,
+				07A405C671A71A410C12BA34 /* Digi003SurfaceCommand.hpp */,
+				FEDBC2FB8B07CD9E6D4EFD49 /* Digi003SurfaceFeedback.hpp */,
+				B749A565EE9003DC392A191E /* Digi003SurfaceInput.hpp */,
+				59DD0BAEA9AE4E905EB817D4 /* Digi003TxPacketProducer.hpp */,
+			);
+			path = Digi003;
+			sourceTree = "<group>";
+		};
 		35185AA378F702CFF207D458 /* DriverKit */ = {
 			isa = PBXGroup;
 			children = (
@@ -2364,6 +2420,7 @@
 				24C51BF6EE330424420F145E /* AvcFamilyAdapter.hpp */,
 				E5B228E37BE686720B93D54B /* DiceFamilyAdapter.cpp */,
 				3FBE5B2385C83F3B867DA25E /* DiceFamilyAdapter.hpp */,
+				148283C6015C54583D3BF42E /* Digi003FamilyAdapter.hpp */,
 				30E5EF7BF824AA7D4C85E48B /* FamilyAdapter.hpp */,
 				EC7B9DE6CB87F591B0887AFF /* IAudioEndpointObserver.hpp */,
 				027D3A12C8E242A899327361 /* MotuFamilyAdapter.cpp */,
@@ -2425,6 +2482,8 @@
 				6357F7E427D7C3E7ACDADD57 /* DiceDiagnosticsDocument.swift */,
 				29608DF0051218972F46ECC3 /* DiceDiagnosticsView.swift */,
 				5C9CB7FD7D277B18AC1ABA76 /* DiceReportView.swift */,
+				1F4E72CAE3184AAD2CE5643F /* Digi003ConsoleInput.swift */,
+				1D02E7A523C49452CE67FB6F /* Digi003SurfaceView.swift */,
 				DC76494400DF6CF696BF6FBB /* DriverLogRow.swift */,
 				ADDC685CE0354DEC6F205B48 /* DVCaptureView.swift */,
 				E0ACF327198028F1B5462DA0 /* LoggingSettingsView.swift */,
@@ -2598,6 +2657,7 @@
 				FB526A29FF8CDD653C1E0F62 /* DiceRegisterModelTests.swift */,
 				67D910E07C1B26B84C2119E2 /* DiceReportTextFormatterTests.swift */,
 				6A754FD91C272D2F8CCC9EE0 /* DiceWireTests.swift */,
+				45FDB60D6ED68DB042453CEB /* Digi003SurfaceCommandTests.swift */,
 				9237D8E4E50101E35CA33676 /* DriverExtensionHealthPolicyTests.swift */,
 				4A618492F0FC71AA72E1DE29 /* DriverExtensionUpdatePolicyTests.swift */,
 				B482A34520BBA350FDE6C098 /* DriverLogViewModelTests.swift */,
@@ -2649,6 +2709,7 @@
 				BB00DB33109268C96CE85D7E /* Backends */,
 				B8842CEF92B7443D9129D29B /* BeBoB */,
 				4D2DB64009F93C974F2DF20F /* DICE */,
+				95A37ECBB3FE8AED1BEEAF04 /* Digi003 */,
 				FD14F207887135CE102F8ACA /* Duplex */,
 				6DF429530CB2FB690425906D /* Fireworks */,
 				37AF15EE4187516EA2FDB2CB /* MOTU */,
@@ -2721,6 +2782,7 @@
 				531AE1DC8418FA7AE75074E2 /* AM824 */,
 				D8777EBD320932D078CC335D /* AMDTP */,
 				8FEAA5E97D34E8168D6984DD /* CIP */,
+				34D2AAF04050505A63D154FE /* Digi003 */,
 				23FF3BFBD4615EA56B53E83D /* IEC61883 */,
 				6B25D62280DDE4FBC450B9B3 /* MOTU */,
 				A7E96D302593CA3F182D2EF4 /* RawPcm24In32 */,
@@ -3285,6 +3347,21 @@
 			path = CMP;
 			sourceTree = "<group>";
 		};
+		95A37ECBB3FE8AED1BEEAF04 /* Digi003 */ = {
+			isa = PBXGroup;
+			children = (
+				7D37014F875867EC1452B845 /* Digi003BuildPolicy.hpp */,
+				E9F513EBA00C34D13629E9FA /* Digi003DeviceControl.hpp */,
+				0CDBBF8926396DB48DD400C2 /* Digi003DeviceProtocol.hpp */,
+				C751565C0ED6036FD755AC33 /* Digi003FamilyDriver.hpp */,
+				01AAA6E6C9D30869AF536C5F /* Digi003HostSession.hpp */,
+				22FFED8908C0F466F101802B /* Digi003Notifications.hpp */,
+				4EDE5A4BAD53C078EA465098 /* Digi003Registers.hpp */,
+				3499A3DB6D01B8600E79018F /* Digi003StreamGeometry.hpp */,
+			);
+			path = Digi003;
+			sourceTree = "<group>";
+		};
 		997B7CF9C2EB79C7B4261688 /* Controls */ = {
 			isa = PBXGroup;
 			children = (
@@ -3391,6 +3468,7 @@
 				E7EF23E377538EBF63B18B4C /* TimingLadder.hpp */,
 				2F972AECFA3DE3EB886C4748 /* AVC */,
 				70E5274A1DF48CE123F48782 /* DICE */,
+				22322D3AC28FA4AEE41EDA17 /* Digi003 */,
 				9209FE828DDA51F3CF3C7519 /* MOTU */,
 				95318B12373EC9CACFC7587B /* RME */,
 			);
@@ -3624,6 +3702,7 @@
 		B63539896C934E1034BC433D /* Scheduling */ = {
 			isa = PBXGroup;
 			children = (
+				19D7D2527B73EC2E25EC438F /* AsyncWatchdogPolicy.hpp */,
 				4AE8FA92BD497B00B01107A3 /* ITimerScheduler.hpp */,
 				9379C84175E3D9E61640368D /* Scheduler.cpp */,
 				4B70F133E77570009DD68FD3 /* Scheduler.hpp */,
@@ -4659,6 +4738,7 @@
 				501A2A879B5CE46A068C4895 /* DiceRegisterModelTests.swift in Sources */,
 				1764B86AD16F92E703D25BCB /* DiceReportTextFormatterTests.swift in Sources */,
 				B6E71966B40BEADE279FB2D6 /* DiceWireTests.swift in Sources */,
+				D4AB864F76FDBB170A8144D6 /* Digi003SurfaceCommandTests.swift in Sources */,
 				663D93B423682470BB5CCB54 /* DriverExtensionHealthPolicyTests.swift in Sources */,
 				FB60C58E1EAC617FCBFB5E65 /* DriverExtensionUpdatePolicyTests.swift in Sources */,
 				A18A108AE5B0D9D77ACF32E0 /* DriverLogViewModelTests.swift in Sources */,
@@ -4832,6 +4912,8 @@
 				C2536C495DD92B36DA1C565D /* DiceReportStore.swift in Sources */,
 				42322162D71592097EF2E5FC /* DiceReportTextFormatter.swift in Sources */,
 				3D2EC2F37BBF0E246872F264 /* DiceReportView.swift in Sources */,
+				86F50630744B6E9526CAC99D /* Digi003ConsoleInput.swift in Sources */,
+				D5B01E5965A22E89EA167FA4 /* Digi003SurfaceView.swift in Sources */,
 				F94BE42C10D6C60D5792B557 /* DriverConnector+AVC.swift in Sources */,
 				8DD14AC382D9779CCD48EFAE /* DriverConnector+AudioStreaming.swift in Sources */,
 				67F4881BB6D8F43D34DE7221 /* DriverConnector+AudioTelemetry.swift in Sources */,
@@ -4973,7 +5055,7 @@
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++26";
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++23";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_ENABLE_OBJC_WEAK = YES;
@@ -5029,7 +5111,9 @@
 				ARCHS = "x86_64 arm64";
 				ASFW_AVC_MULTIRATE_VALIDATION = 1;
 				ASFW_DICE_MULTIRATE_VALIDATION = 1;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++26";
+				ASFW_DIGI003_AVID_LIFECYCLE = 0;
+				ASFW_ENABLE_DIGI003_EXPERIMENTAL = 0;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++23";
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = ASFWDriver/ASFWDriver.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -5047,6 +5131,8 @@
 					"$(inherited)",
 					"ASFW_AVC_MULTIRATE_VALIDATION=$(ASFW_AVC_MULTIRATE_VALIDATION)",
 					"ASFW_DICE_MULTIRATE_VALIDATION=$(ASFW_DICE_MULTIRATE_VALIDATION)",
+					"ASFW_ENABLE_DIGI003_EXPERIMENTAL=$(ASFW_ENABLE_DIGI003_EXPERIMENTAL)",
+					"ASFW_DIGI003_AVID_LIFECYCLE=$(ASFW_DIGI003_AVID_LIFECYCLE)",
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				HEADER_SEARCH_PATHS = (
@@ -5059,6 +5145,11 @@
 				LIBRARY_SEARCH_PATHS = "$(inherited)";
 				MARKETING_VERSION = 0.6.0;
 				ONLY_ACTIVE_ARCH = NO;
+				OTHER_CPLUSPLUSFLAGS = (
+					"$(inherited)",
+					"-include",
+					new,
+				);
 				OTHER_LDFLAGS = "-framework DriverKit -framework PCIDriverKit -framework AudioDriverKit -framework MIDIDriverKit -framework SCSIControllerDriverKit";
 				PRODUCT_BUNDLE_IDENTIFIER = net.asfw.driver;
 				PRODUCT_NAME = net.asfw.driver;
@@ -5121,7 +5212,9 @@
 				ARCHS = "x86_64 arm64e";
 				ASFW_AVC_MULTIRATE_VALIDATION = 1;
 				ASFW_DICE_MULTIRATE_VALIDATION = 1;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++26";
+				ASFW_DIGI003_AVID_LIFECYCLE = 0;
+				ASFW_ENABLE_DIGI003_EXPERIMENTAL = 0;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++23";
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = ASFWDriver/ASFWDriver.Debug.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -5139,6 +5232,8 @@
 					"$(inherited)",
 					"ASFW_AVC_MULTIRATE_VALIDATION=$(ASFW_AVC_MULTIRATE_VALIDATION)",
 					"ASFW_DICE_MULTIRATE_VALIDATION=$(ASFW_DICE_MULTIRATE_VALIDATION)",
+					"ASFW_ENABLE_DIGI003_EXPERIMENTAL=$(ASFW_ENABLE_DIGI003_EXPERIMENTAL)",
+					"ASFW_DIGI003_AVID_LIFECYCLE=$(ASFW_DIGI003_AVID_LIFECYCLE)",
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				HEADER_SEARCH_PATHS = (
@@ -5150,6 +5245,11 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "ASFireWire Driver";
 				LIBRARY_SEARCH_PATHS = "$(inherited)";
 				MARKETING_VERSION = 0.6.0;
+				OTHER_CPLUSPLUSFLAGS = (
+					"$(inherited)",
+					"-include",
+					new,
+				);
 				OTHER_LDFLAGS = "-framework DriverKit -framework PCIDriverKit -framework AudioDriverKit -framework MIDIDriverKit -framework SCSIControllerDriverKit";
 				PRODUCT_BUNDLE_IDENTIFIER = net.asfw.driver;
 				PRODUCT_NAME = net.asfw.driver;
@@ -5170,7 +5270,7 @@
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++26";
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++23";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_ENABLE_OBJC_WEAK = YES;

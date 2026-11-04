@@ -252,6 +252,9 @@ std::expected<RunningSession, RestartFailure> RestartRoutine::Run(const Request&
     if (request.binding == nullptr) {
         return refused(kIOReturnNotReady, "BindingSource");
     }
+    if (const auto bound = family.BindHostStream(request.binding); bound != kIOReturnSuccess) {
+        return refused(bound, "FamilyHostBinding");
+    }
     ASFW_LOG(Audio, "[Session] using isoch channels d2h=%u h2d=%u GUID=%llx",
              channels.deviceToHostIsoChannel, channels.hostToDeviceIsoChannel, guid);
 

@@ -406,6 +406,7 @@ public:
     }
     IOReturn BreakConnections() override { return Stage("break", "D break connections"); }
     IOReturn Stop() override { return Stage("stop", "D stop"); }
+    IOReturn QuiesceBeforeHostStop() override { return Stage("quiesce", "D quiesce"); }
 
     // Source-lock state of successive health reads.
     std::vector<bool> healthLocked;

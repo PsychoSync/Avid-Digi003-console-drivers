@@ -262,6 +262,37 @@ uint32_t PrepareTransmitSlots(ASFWAudioDriver_IVars& ivars,
             std::memory_order_acquire) +
         ASFW::IsochTransport::AudioTimingGeometry::kTxHardwareRingPackets +
         ASFW::IsochTransport::AudioTimingGeometry::kTxPacketsPerGroup;
+    if (ivars.runtime.digi003Tx) {
+        const auto completed = ivars.runtime.txSlotProvider.queueControl->completionCursor.load(
+            std::memory_order_acquire);
+        if (completed != 0 && completed <= ivars.runtime.digi003Tx->NextPacket()) {
+            directControl->transmitTimingReady.store(1, std::memory_order_release);
+        }
+        while (nextPacketToPrepare < std::min(limitPacketIndex, requiredPacketIndex) &&
+               preparedCount < maxToPrepare && ivars.runtime.txActive.load(std::memory_order_acquire)) {
+            const auto packet = ivars.runtime.digi003Tx->Produce(
+                ivars.runtime.txSlotProvider, nextPacketToPrepare, &directControl->rxSequenceReplay);
+            if (!packet) {
+                if (packet.error() == ASFW::Audio::Digi003::PacketProduceError::HostFramesNotReady &&
+                    nextPacketToPrepare >= mustCommitBefore) break;
+                ASFW_LOG_ERROR(Audio,
+                    "[Digi003] ordered TX rejected packet=%llu reason=%u frame=%llu written=%llu waits=%llu",
+                    nextPacketToPrepare, static_cast<unsigned>(packet.error()),
+                    ivars.runtime.digi003Tx->NextFrame(), ivars.runtime.digi003Tx->WrittenFrame(),
+                    ivars.runtime.digi003Tx->HostWaits());
+                failProducer(ASFW::Audio::Runtime::TxProducerFaultStage::kPacketize,
+                    ASFW::Audio::Runtime::TxProducerFaultReason::kPacketizerRejected,
+                    ASFW::Audio::Runtime::FatalStreamReason::TxSlotInvariant, nextPacketToPrepare);
+                break;
+            }
+            directControl->counters.txDataPackets.fetch_add(1, std::memory_order_relaxed);
+            directControl->counters.txSytFfffPackets.fetch_add(1, std::memory_order_relaxed);
+            directControl->counters.txPackets.fetch_add(1, std::memory_order_relaxed);
+            ++nextPacketToPrepare;
+            ++preparedCount;
+        }
+        return preparedCount;
+    }
     const auto requestHeaderlessRecovery = [&]() noexcept {
         const uint32_t lossRun = ivars.runtime.rxReplayLossRun.fetch_add(
             1, std::memory_order_relaxed) + 1;
@@ -790,6 +821,16 @@ void PrefillTxRingBeforeStart(ASFWAudioDriver_IVars& ivars) noexcept {
         return;
     }
 
+    if (ivars.runtime.digi003Tx) {
+        for (uint64_t packet = 0; packet < numSlots; ++packet) {
+            if (!ivars.runtime.digi003Tx->Produce(ivars.runtime.txSlotProvider, packet)) {
+                ASFW_LOG_ERROR(Audio, "[Digi003] DATA prefill failed packet=%llu", packet);
+                return;
+            }
+        }
+        return;
+    }
+
     // Commit one complete shared-ring lap before IT RUN. The transport's arm
     // contract validates this exact prefill so that a delayed first producer
     // action cannot expose an uncommitted slot to IT DMA. Steady state still
@@ -864,6 +905,22 @@ PrimaryTxArmResult ArmPrimaryTxProducer(
     ivars.runtime.txSlotProvider.slotStrideBytes = memory.slotStrideBytes;
 
     ivars.runtime.txExecutionTimeline.queueControl = memory.queueControl;
+    ivars.runtime.digi003Tx.reset();
+    if (profile.TxWireFormat() == ASFW::Encoding::AudioWireFormat::kDigi003) {
+        uint32_t node = 0;
+        const auto nodeStatus = ivars.device.audioNub
+            ? ivars.device.audioNub->ReadHostSourceNode(&node) : kIOReturnNotReady;
+        if (nodeStatus != kIOReturnSuccess || node >= 63U) {
+            return {nodeStatus == kIOReturnSuccess ? kIOReturnBadArgument : nodeStatus, "Digi003SourceNode"};
+        }
+        auto producer = std::unique_ptr<ASFW::Audio::Digi003::Digi003ProductionTx>(
+            new (std::nothrow) ASFW::Audio::Digi003::Digi003ProductionTx);
+        if (!producer) return {kIOReturnNoMemory, "Digi003TxAllocation"};
+        if (!producer->Configure(txConfig.sampleRate, static_cast<uint8_t>(node))) {
+            return {kIOReturnUnsupported, "Digi003TxConfigure"};
+        }
+        ivars.runtime.digi003Tx = std::move(producer);
+    }
 
     // A device's own slot order (the Phase 88 is planar) arrives in txConfig
     // from its discovered graph; Configure prefers it over the profile's map.
@@ -1666,6 +1723,17 @@ void IMPL(ASFWAudioDriver, TxPreparationReady)
                      fill.framesMissedFinality.load(std::memory_order_relaxed),
                      directControl->playbackRingWriteFrame.load(std::memory_order_relaxed),
                      directControl->playbackRingReadFrame.load(std::memory_order_relaxed));
+            if (ivars->runtime.digi003Tx) {
+                const auto& tx = *ivars->runtime.digi003Tx;
+                const auto& cadence = tx.Cadence();
+                ASFW_LOG(DirectAudio,
+                    "[DigiTxClock] enabled=%u packet=%llu frame=%llu written=%llu replay=%llu nominal=%llu anchors=%llu cursor=%llu state=%{public}s waits=%llu",
+                    ASFW::Audio::Digi003::kTxRxCadenceEnabled ? 1U : 0U,
+                    tx.NextPacket(), tx.NextFrame(), tx.WrittenFrame(),
+                    cadence.ReplayedPackets(), cadence.NominalPackets(), cadence.Anchors(),
+                    cadence.Cursor(), ASFW::Audio::Runtime::RxSequenceReplayReadFailureName(cadence.Failure()),
+                    tx.HostWaits());
+            }
             if (ivars->runtime.motuSphActive.load(std::memory_order_relaxed)) {
                 ASFW::Audio::DriverKit::LogMotuSphSummary(*ivars);
             }

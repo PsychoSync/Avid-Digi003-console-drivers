@@ -199,7 +199,7 @@ private:
     Session::AudioSessions& sessions_;
     IIsochDuplexHostTransport& hostTransport_;
 
-    std::array<FamilyAdapter*, 4> adapters_{};
+    std::array<FamilyAdapter*, 5> adapters_{};
     std::atomic<IAudioEndpointObserver*> endpointObserver_{nullptr};
 
     OSSharedPtr<IODispatchQueue> workQueue_{};

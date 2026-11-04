@@ -312,6 +312,23 @@ kern_return_t ASFWAudioDevice::StartOrJoinWire(IOUserAudioStartStopFlags in_flag
     if (pendingRate) return kIOReturnBusy;
     auto& ivars = *this->ivars->driverIvars;
     auto& local = *this->ivars;
+    if (ivars.device.profile &&
+        ivars.device.profile->TxWireFormat() == ASFW::Encoding::AudioWireFormat::kDigi003) {
+        for (auto* stream : {ivars.inputStream.get(), ivars.outputStream.get()}) {
+            if (!stream) continue;
+            const auto format = stream->GetCurrentStreamFormat();
+            const auto channels = stream == ivars.inputStream.get()
+                ? ivars.device.inputChannelCount : ivars.device.outputChannelCount;
+            if (format.mSampleRate != ivars.device.currentSampleRate ||
+                format.mSampleRate != ivars.device.timing.sampleRateHz ||
+                format.mChannelsPerFrame != channels) {
+                ASFW_LOG_ERROR(Audio, "[Digi003Rate] refusing start: stream=%.0f device=%.0f timing=%u channels=%u/%u",
+                               format.mSampleRate, ivars.device.currentSampleRate,
+                               ivars.device.timing.sampleRateHz, format.mChannelsPerFrame, channels);
+                return kIOReturnUnsupported;
+            }
+        }
+    }
     __block kern_return_t kr = kIOReturnSuccess;
 
     RunOnWorkQueue(ivars, ^{
@@ -572,6 +589,11 @@ kern_return_t ASFWAudioDevice::StartOrJoinWire(IOUserAudioStartStopFlags in_flag
                     if (out.fmt == 0x10) out.fdf = rate->fdf;
                     out.framesPerDataPacket = out.streamMode == ASFW::Encoding::StreamMode::kBlocking
                         ? rate->sytIntervalFrames : rate->nominalFramesPerCycle;
+                }
+                if (profile->TxWireFormat() == ASFW::Encoding::AudioWireFormat::kDigi003 &&
+                    ASFW::Audio::Digi003::kTxRxCadenceEnabled) {
+                    out.framesPerDataPacket =
+                        ASFW::Audio::Digi003::Digi003TxPacketProducer::MaximumFrames(out.sampleRate);
                 }
                 return true;
             };

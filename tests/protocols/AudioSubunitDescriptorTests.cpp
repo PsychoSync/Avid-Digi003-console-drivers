@@ -14,6 +14,7 @@
 #include "tests/support/DuetDescriptorFixture.hpp"
 
 #include <algorithm>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -24,6 +25,13 @@ namespace ASFW::Protocols::AVC::Descriptors::Test {
 // the same constexpr parser the driver uses. A parser change that breaks either
 // device fails the build, not just a test run.
 namespace ConstexprFixtures {
+constexpr auto kMaxOffset = std::numeric_limits<size_t>::max();
+static_assert(SaturatingOffset(0, 0) == 0);
+static_assert(SaturatingOffset(17, 25) == 42);
+static_assert(SaturatingOffset(kMaxOffset - 2, 2) == kMaxOffset);
+static_assert(SaturatingOffset(kMaxOffset - 2, 3) == kMaxOffset);
+static_assert(SaturatingOffset(kMaxOffset, 0) == kMaxOffset);
+static_assert(SaturatingOffset(kMaxOffset, kMaxOffset) == kMaxOffset);
 namespace F = ASFW::AVC::Testing::Fixtures;
 constexpr bool DuetIdentifierParses() {
     const auto parsed = AudioSubunitDescriptorParser::ParseIdentifierDescriptor(F::kDuetAudioIdentifierBytes);
@@ -71,6 +79,36 @@ std::vector<uint8_t> HexToBytes(const std::string& hex) {
 }
 
 } // namespace
+
+TEST(AudioSubunitDescriptorTests, ReaderOffsetsSaturateWithoutChangingBoundsChecks) {
+    const uint8_t bytes[]{0x12, 0x34, 0x56};
+    constexpr auto max = std::numeric_limits<size_t>::max();
+    ParseReader reader(bytes, max - 1);
+    ASSERT_EQ(reader.Offset(), max - 1);
+    ASSERT_EQ(reader.BE16().value(), 0x1234);
+    EXPECT_EQ(reader.Offset(), max);
+    EXPECT_EQ(reader.Remaining(), 1U);
+    const auto missing = reader.BE16();
+    ASSERT_FALSE(missing);
+    EXPECT_EQ(missing.error(), (ParseError{max, ParseErrorKind::Truncated}));
+    EXPECT_EQ(reader.U8().value(), 0x56);
+    EXPECT_EQ(reader.Offset(), max);
+    EXPECT_EQ(reader.Remaining(), 0U);
+}
+
+TEST(AudioSubunitDescriptorTests, NestedReaderPreservesSaturatedAbsoluteOffsets) {
+    const uint8_t bytes[]{0x00, 0x01, 0x7f};
+    constexpr auto max = std::numeric_limits<size_t>::max();
+    ParseReader reader(bytes, max - 1);
+    auto section = reader.Section();
+    ASSERT_TRUE(section);
+    EXPECT_EQ(section->Offset(), max);
+    EXPECT_EQ(section->U8().value(), 0x7f);
+    const auto missing = section->U8();
+    ASSERT_FALSE(missing);
+    EXPECT_EQ(missing.error().offset, max);
+    EXPECT_EQ(reader.Remaining(), 0U);
+}
 
 // =============================================================================
 // Duet Audio Subunit Identifier Tests (56 bytes, fixtures/duet_descriptors.json)

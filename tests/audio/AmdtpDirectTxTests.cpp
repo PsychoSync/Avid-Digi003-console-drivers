@@ -99,6 +99,21 @@ TEST(AmdtpDirectTxTests, Int32EncodingUsesHighSigned24Bits) {
               0x407FFFFFu);
 }
 
+TEST(AmdtpDirectTxTests, FloatSigned24SaturatesWithoutWrappingAtFullScale) {
+    for (const float sample : {1.0f, 2.0f, std::numeric_limits<float>::infinity()}) {
+        EXPECT_EQ(PcmSlotCodec::Float32ToSigned24(sample), 8388607);
+        EXPECT_EQ(PcmSlotCodec::EncodeFloat32(sample, PcmSlotEncoding::Am824MBLA),
+                  0x407fffffU);
+    }
+    for (const float sample : {-1.0f, -2.0f, -std::numeric_limits<float>::infinity()}) {
+        EXPECT_EQ(PcmSlotCodec::Float32ToSigned24(sample), -8388607);
+        EXPECT_EQ(PcmSlotCodec::EncodeFloat32(sample, PcmSlotEncoding::Am824MBLA),
+                  0x40800001U);
+    }
+    EXPECT_EQ(PcmSlotCodec::Float32ToSigned24(0.5f), 4194304);
+    EXPECT_EQ(PcmSlotCodec::Float32ToSigned24(-0.5f), -4194304);
+}
+
 TEST(AmdtpDirectTxTests, Upper24LittleEndianCarriesFullFloatPrecision) {
     // RME 3.41 clipOutputSamples (0x8d4) sends float x 2^31 as a full LE int32;
     // the device uses the upper 24 bits. Low bits are kept, not zeroed.

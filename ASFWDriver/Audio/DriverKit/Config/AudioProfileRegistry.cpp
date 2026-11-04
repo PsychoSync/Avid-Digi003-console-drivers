@@ -11,6 +11,7 @@
 #include "AVC/ApogeeDuetProfile.hpp"
 #include "AVC/MAudioSpecialProfile.hpp"
 #include "RME/FirefaceProfile.hpp"
+#include "Digi003/Digi003Profile.hpp"
 
 #include "DICE/DiceProfile.hpp"
 #include "../../../Logging/Logging.hpp"
@@ -30,6 +31,7 @@ using DICE::DiceProfile;
 using DICE::DiceRangeMember;
 
 RME::Profiles::FirefaceProfile gRmeFireface400Profile{18U, "RME Fireface 400"};
+Digi003Profile gDigi003Profile;
 RME::Profiles::FirefaceProfile gRmeFireface800Profile{28U, "RME Fireface 800"};
 
 // One Venice identity covers the F16, F24 and F32; the model number is the
@@ -170,6 +172,7 @@ MOTU::Profiles::MotuProfile gMotu828mk2Profile{
         case Builder::MAudioProjectMix:
         case Builder::RmeFireface400:
         case Builder::RmeFireface800:
+        case Builder::Digi003:
         case Builder::None:
             break;
     }
@@ -225,6 +228,8 @@ MOTU::Profiles::MotuProfile gMotu828mk2Profile{
         case Builder::MotuTrack16: return &gMotuTrack16Profile;
         case Builder::RmeFireface400:
             return &gRmeFireface400Profile;
+        case Builder::Digi003:
+            return &gDigi003Profile;
         case Builder::RmeFireface800:
             return &gRmeFireface800Profile;
 

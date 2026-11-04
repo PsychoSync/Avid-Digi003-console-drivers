@@ -1,5 +1,6 @@
 #pragma once
 #include "../Common/TeardownCompletion.hpp"
+#include "AsyncWatchdogPolicy.hpp"
 
 #include <cstdint>
 
@@ -40,15 +41,17 @@ class WatchdogCoordinator {
 
     void Schedule(uint64_t delayUsec);
 
-    void HandleTick(ControllerCore* controller, ASFW::Async::IAsyncSubsystemPort* asyncSubsystem,
-                    ASFW::Isoch::IsochReceiveContext* isochReceiveContext,
-                    ASFW::Isoch::IsochTransmitContext* isochTransmitContext,
-                    StatusPublisher& statusPublisher);
+    [[nodiscard]] uint64_t HandleTick(
+        ControllerCore* controller, ASFW::Async::IAsyncSubsystemPort* asyncSubsystem,
+        ASFW::Isoch::IsochReceiveContext* isochReceiveContext,
+        ASFW::Isoch::IsochTransmitContext* isochTransmitContext,
+        StatusPublisher& statusPublisher);
 
   private:
     std::shared_ptr<ASFW::Common::TeardownCompletion> teardownCompletion_;
-    void TickAsyncSubsystem(ASFW::Async::IAsyncSubsystemPort* asyncSubsystem,
-                            StatusPublisher& statusPublisher) const;
+    [[nodiscard]] uint64_t TickAsyncSubsystem(
+        ASFW::Async::IAsyncSubsystemPort* asyncSubsystem,
+        StatusPublisher& statusPublisher) const;
     void TickIsochReceive(ASFW::Isoch::IsochReceiveContext* isochReceiveContext);
     void TickIsochTransmit(ASFW::Isoch::IsochTransmitContext* isochTransmitContext);
 

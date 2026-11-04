@@ -125,22 +125,28 @@ void WatchdogCoordinator::Schedule(uint64_t delayUsec) {
     (void)timer_->WakeAtTime(kIOTimerClockMachAbsoluteTime, now + delta, 0);
 }
 
-void WatchdogCoordinator::HandleTick(ControllerCore* controller,
-                                     ASFW::Async::IAsyncSubsystemPort* asyncSubsystem,
-                                     ASFW::Isoch::IsochReceiveContext* isochReceiveContext,
-                                     ASFW::Isoch::IsochTransmitContext* isochTransmitContext,
-                                     StatusPublisher& statusPublisher) {
-    TickAsyncSubsystem(asyncSubsystem, statusPublisher);
+uint64_t WatchdogCoordinator::HandleTick(
+    ControllerCore* controller, ASFW::Async::IAsyncSubsystemPort* asyncSubsystem,
+    ASFW::Isoch::IsochReceiveContext* isochReceiveContext,
+    ASFW::Isoch::IsochTransmitContext* isochTransmitContext,
+    StatusPublisher& statusPublisher) {
+    const uint64_t inFlightTransactions =
+        TickAsyncSubsystem(asyncSubsystem, statusPublisher);
     TickIsochReceive(isochReceiveContext);
     TickIsochTransmit(isochTransmitContext);
     statusPublisher.Publish(controller, asyncSubsystem, SharedStatusReason::Watchdog);
+    const bool receiveRunning = isochReceiveContext &&
+        isochReceiveContext->GetState() == ASFW::Isoch::IRPolicy::State::Running;
+    const bool transmitRunning = isochTransmitContext &&
+        isochTransmitContext->GetState() == ASFW::Isoch::ITState::Running;
+    return AsyncWatchdogPeriodUsec(inFlightTransactions, receiveRunning, transmitRunning);
 }
 
-void WatchdogCoordinator::TickAsyncSubsystem(
+uint64_t WatchdogCoordinator::TickAsyncSubsystem(
     ASFW::Async::IAsyncSubsystemPort* asyncSubsystem,
     StatusPublisher& statusPublisher) const {
     if (!asyncSubsystem) {
-        return;
+        return 0;
     }
 
     asyncSubsystem->OnTimeoutTick();
@@ -148,6 +154,7 @@ void WatchdogCoordinator::TickAsyncSubsystem(
     statusPublisher.UpdateAsyncWatchdog(static_cast<uint32_t>(stats.expiredTransactions),
                                         stats.tickCount,
                                         stats.lastTickUsec);
+    return stats.inFlightTransactions;
 }
 
 void WatchdogCoordinator::TickIsochReceive(

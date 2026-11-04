@@ -212,7 +212,16 @@ kern_return_t BuildAudioGraph(ASFWAudioDriver& driver,
         // as the channel counts above), so CoreAudio advertises the full set even
         // if the nub property dict did not carry kSampleRates. The HAL builds one
         // stream format per rate (see SetAvailableSampleRates below).
-        if (parsedConfig.deviceSampleRates && parsedConfig.sampleRateCount > 0) {
+        if (profile->TxWireFormat() == ASFW::Encoding::AudioWireFormat::kDigi003) {
+            if (!ASFW::Isoch::Audio::ApplyDigi003RatePolicy(parsedConfig)) {
+                ASFW_LOG_ERROR(Audio, "[Digi003Rate] refusing graph: unqualified observed rate=%.0f",
+                               parsedConfig.currentSampleRate);
+                return kIOReturnUnsupported;
+            }
+            profileProvidedSampleRates = true;
+            ASFW_LOG(Audio, "[Digi003Rate] four-rate transaction catalog; observed rate=%.0f",
+                     parsedConfig.currentSampleRate);
+        } else if (parsedConfig.deviceSampleRates && parsedConfig.sampleRateCount > 0) {
             profileProvidedSampleRates = true;
         } else if (const auto profileRates = profile->SupportedSampleRates(); !profileRates.empty()) {
             parsedConfig.sampleRateCount = 0;
@@ -597,7 +606,8 @@ kern_return_t BuildAudioGraph(ASFWAudioDriver& driver,
              directSampleRateHz);
 
     if (hasInputStream) {
-        if (ivars.device.rateFormationCandidates.empty()) {
+        if (ivars.device.rateFormationCandidates.empty() &&
+            profile->TxWireFormat() != ASFW::Encoding::AudioWireFormat::kDigi003) {
             ivars.inputStream = IOUserAudioStream::Create(&driver, IOUserAudioStreamDirection::Input, ivars.inputBuffer.get());
         } else {
             auto stream = OSSharedPtr(OSTypeAlloc(ASFWAvcAudioStream), OSNoRetain);
@@ -639,7 +649,8 @@ kern_return_t BuildAudioGraph(ASFWAudioDriver& driver,
     }
 
     if (hasOutputStream) {
-        if (ivars.device.rateFormationCandidates.empty()) {
+        if (ivars.device.rateFormationCandidates.empty() &&
+            profile->TxWireFormat() != ASFW::Encoding::AudioWireFormat::kDigi003) {
             ivars.outputStream = IOUserAudioStream::Create(&driver, IOUserAudioStreamDirection::Output, ivars.outputBuffer.get());
         } else {
             auto stream = OSSharedPtr(OSTypeAlloc(ASFWAvcAudioStream), OSNoRetain);

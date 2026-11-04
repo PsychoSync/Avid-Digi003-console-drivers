@@ -28,12 +28,24 @@ public:
     /// Compute stride in quadlets for one data block given the wire CIP DBS.
     [[nodiscard]] virtual uint32_t StrideQuadlets(uint8_t cipDbs) const noexcept = 0;
 
+    [[nodiscard]] virtual bool SupportsMpxMidi() const noexcept { return true; }
+
     /// Validate whether this data block geometry can be decoded for the requested channels.
     [[nodiscard]] virtual bool ValidateGeometry(
         uint32_t channels,
         uint32_t channelOffset,
         uint32_t strideQuadlets,
         uint8_t cipDbs) const noexcept = 0;
+
+    // Optional packet-level validation before any sample or MIDI is consumed.
+    [[nodiscard]] virtual bool ValidatePayload(
+        size_t payloadBytes, uint32_t strideQuadlets,
+        const AudioEngine::Direct::Rx::RxCaptureChannelMap& map) const noexcept {
+        (void)payloadBytes;
+        (void)strideQuadlets;
+        (void)map;
+        return true;
+    }
 
     /// Decode one data block into the destination PCM frame buffer.
     virtual void DecodeBlock(

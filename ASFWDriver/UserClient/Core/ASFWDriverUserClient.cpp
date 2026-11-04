@@ -424,6 +424,9 @@ constexpr uint64_t kMethodDiagGetLogCatalog       = 1014;
 constexpr uint64_t kMethodDiagGetDiceReceiverLock = 1015;
 constexpr uint64_t kMethodDiagRequestDiceReceiverDump = 1016;
 constexpr uint64_t kMethodDiagGetDiceReceiverDump = 1017;
+constexpr uint64_t kMethodDiagGetDigi003ConsoleCapture = 1018;
+constexpr uint64_t kMethodDiagSendDigi003ConsoleBytes = 1019;
+constexpr uint64_t kMethodDiagSendDigi003SurfaceCommand = 1020;
 
 MethodDispatchResult DispatchDiagnosticsMethods(
     ASFW::UserClient::UserClientRuntimeState& runtimeState,
@@ -463,6 +466,12 @@ MethodDispatchResult DispatchDiagnosticsMethods(
         return runtimeState.Diagnostics().RequestDiceReceiverDump(arguments);
     case kMethodDiagGetDiceReceiverDump:
         return runtimeState.Diagnostics().GetDiceReceiverDump(arguments);
+    case kMethodDiagGetDigi003ConsoleCapture:
+        return runtimeState.Diagnostics().GetDigi003ConsoleCapture(arguments);
+    case kMethodDiagSendDigi003ConsoleBytes:
+        return runtimeState.Diagnostics().SendDigi003ConsoleBytes(arguments);
+    case kMethodDiagSendDigi003SurfaceCommand:
+        return runtimeState.Diagnostics().SendDigi003SurfaceCommand(arguments);
     case kMethodDiagGetLogCatalog:
         return runtimeState.Diagnostics().GetLogCatalog(arguments);
     default:

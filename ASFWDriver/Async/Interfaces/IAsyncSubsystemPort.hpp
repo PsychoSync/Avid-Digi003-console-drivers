@@ -19,6 +19,7 @@ struct AsyncWatchdogStats {
     uint64_t drainedTxCompletions{0};
     uint64_t contextsRearmed{0};
     uint64_t lastTickUsec{0};
+    uint64_t inFlightTransactions{0};
 };
 
 /**

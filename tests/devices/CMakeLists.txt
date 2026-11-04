@@ -9,6 +9,54 @@ macro(add_device_test TARGET_NAME)
     gtest_discover_tests(${TARGET_NAME})
 endmacro()
 
+add_device_test(Digi003FoundationTests
+    Digi003FoundationTests.cpp
+    "${ASFW_DRIVER_DIR}/ConfigROM/Parse/ConfigROMParser.cpp"
+    "${ASFW_DRIVER_DIR}/Discovery/DeviceRegistry.cpp"
+    "${ASFW_DRIVER_DIR}/Audio/Protocols/DeviceProtocolChoice.cpp"
+)
+
+add_executable(Digi003DeviceControlTests
+    Digi003DeviceControlTests.cpp
+    "${ASFW_DRIVER_DIR}/Discovery/DeviceRegistry.cpp"
+    "${ASFW_DRIVER_DIR}/Async/Rx/LocalRequestDispatch.cpp"
+)
+target_link_libraries(Digi003DeviceControlTests PRIVATE
+    asfw_packet_serdes
+    asfw_test_support
+    GTest::gtest_main
+)
+gtest_discover_tests(Digi003DeviceControlTests)
+
+add_device_test(Digi003PlaybackTests Digi003PlaybackTests.cpp)
+add_device_test(Digi003AvidSchedulerTests Digi003AvidSchedulerTests.cpp)
+add_device_test(Digi003SurfaceFeedbackTests Digi003SurfaceFeedbackTests.cpp)
+add_device_test(Digi003SurfaceInputTests Digi003SurfaceInputTests.cpp)
+add_device_test(Digi003MackieAdapterTests Digi003MackieAdapterTests.cpp)
+
+add_device_test(Digi003PacketTests
+    Digi003PacketTests.cpp
+    "${ASFW_DRIVER_DIR}/Audio/Wire/AMDTP/AmdtpCadence.cpp"
+    "${ASFW_DRIVER_DIR}/Audio/Wire/AMDTP/AmdtpTxPacketizer.cpp"
+    "${ASFW_DRIVER_DIR}/Audio/Wire/AMDTP/AmdtpPacketTimeline.cpp"
+    "${ASFW_DRIVER_DIR}/Audio/Wire/AMDTP/PcmSlotCodec.cpp"
+    "${ASFW_DRIVER_DIR}/Audio/Wire/IEC61883/CipHeader.cpp"
+    "${ASFW_DRIVER_DIR}/Audio/Wire/IEC61883/DbcCounter.cpp"
+    "${ASFW_DRIVER_DIR}/Audio/Engine/Direct/Rx/RxAudioPacketProcessor.cpp"
+)
+
+add_device_test(Digi003HostSessionTests
+    Digi003HostSessionTests.cpp
+    "${ASFW_DRIVER_DIR}/Discovery/DeviceRegistry.cpp"
+    "${ASFW_DRIVER_DIR}/Audio/Wire/AMDTP/AmdtpCadence.cpp"
+    "${ASFW_DRIVER_DIR}/Audio/Wire/AMDTP/AmdtpTxPacketizer.cpp"
+    "${ASFW_DRIVER_DIR}/Audio/Wire/AMDTP/AmdtpPacketTimeline.cpp"
+    "${ASFW_DRIVER_DIR}/Audio/Wire/AMDTP/PcmSlotCodec.cpp"
+    "${ASFW_DRIVER_DIR}/Audio/Wire/IEC61883/CipHeader.cpp"
+    "${ASFW_DRIVER_DIR}/Audio/Wire/IEC61883/DbcCounter.cpp"
+    "${ASFW_DRIVER_DIR}/Audio/Engine/Direct/Rx/RxAudioPacketProcessor.cpp"
+)
+
 # DICE / Focusrite protocol serialization tests
 add_device_test(DiceFocusriteSerializationTests
     DiceFocusriteSerializationTests.cpp
@@ -676,4 +724,3 @@ add_device_test(OrpheusProtocolTests
     "${ASFW_DRIVER_DIR}/Discovery/FWUnit.cpp"
     "${ASFW_DRIVER_DIR}/Protocols/AVC/FCPTransport.cpp"
 )
-

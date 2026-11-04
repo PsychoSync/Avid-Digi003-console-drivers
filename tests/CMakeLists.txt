@@ -5,7 +5,7 @@ cmake_minimum_required(VERSION 3.23)
 
 project(ASFWHostTests LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 26)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
@@ -51,6 +51,7 @@ set(ASFW_COMMON_INCLUDES
 option(ASFW_ENABLE_ASAN "Build the host tests with AddressSanitizer + UBSan" OFF)
 option(ASFW_ENABLE_TSAN "Build the host tests with ThreadSanitizer" OFF)
 option(ASFW_ENABLE_LSAN "Also enable LeakSanitizer (unsupported on macOS/arm64)" OFF)
+option(ASFW_ENABLE_DIGI003_EXPERIMENTAL "Enable the unqualified 003 console production wiring" OFF)
 
 if(ASFW_ENABLE_ASAN AND ASFW_ENABLE_TSAN)
     message(FATAL_ERROR "ASan and TSan require separate build directories")
@@ -100,7 +101,7 @@ include(GoogleTest)
 add_library(asfw_test_common_interface INTERFACE)
 target_include_directories(asfw_test_common_interface INTERFACE ${ASFW_COMMON_INCLUDES})
 target_compile_definitions(asfw_test_common_interface INTERFACE ASFW_HOST_TEST)
-target_compile_features(asfw_test_common_interface INTERFACE cxx_std_26)
+target_compile_features(asfw_test_common_interface INTERFACE cxx_std_23)
 
 # Compiled into every test binary so the sanitizer settings do not depend on the
 # caller's environment -- see the file's header for why that matters.
@@ -119,6 +120,8 @@ add_library(asfw_test_support STATIC
     "${ASFW_DRIVER_DIR}/Logging/LogRing.cpp"
 )
 target_link_libraries(asfw_test_support PUBLIC asfw_test_common_interface)
+target_compile_definitions(asfw_test_common_interface INTERFACE
+    ASFW_ENABLE_DIGI003_EXPERIMENTAL=$<BOOL:${ASFW_ENABLE_DIGI003_EXPERIMENTAL}>)
 
 # 2. Packet SerDes library (compiles serdes files + response sender stub)
 add_library(asfw_packet_serdes STATIC

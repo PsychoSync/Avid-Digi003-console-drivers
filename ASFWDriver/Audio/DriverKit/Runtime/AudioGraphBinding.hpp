@@ -24,6 +24,7 @@ enum class AudioWireFormat : uint32_t {
     // kUnknown), so a value added to either must be added to both.
     kMotuPacked = 3,
     kRawPcm24Upper24In32LE = 4,
+    kDigi003 = 5,
 };
 
 struct AudioGraphBinding final {

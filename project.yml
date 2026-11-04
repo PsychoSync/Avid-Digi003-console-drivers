@@ -34,7 +34,7 @@ settings:
     ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: YES
     CLANG_ANALYZER_NONNULL: YES
     CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION: YES_AGGRESSIVE
-    CLANG_CXX_LANGUAGE_STANDARD: gnu++26
+    CLANG_CXX_LANGUAGE_STANDARD: gnu++23
     CLANG_ENABLE_MODULES: YES
     CLANG_ENABLE_OBJC_ARC: YES
     CLANG_ENABLE_OBJC_WEAK: YES
@@ -108,6 +108,7 @@ targets:
       # Includes Audio/Runtime/Configuration and the shared multi-rate resolver.
       # Includes the common MOTU register/profile, model table and SPH regulator.
       # Includes the owned FF800 timer-driven transmit start and shared Fireface clock decoder.
+      # Includes private GPL Digi 003 composition; experimental selection defaults OFF.
       # Includes Bus/Timing/SplitTimeout.hpp and Async/Core/TransactionRetry.hpp for callback-based recovery.
       - path: ASFWDriver
         excludes:
@@ -141,10 +142,14 @@ targets:
         # Expose complete AV/C rate formations in ordinary Xcode builds. DICE is unaffected.
         ASFW_AVC_MULTIRATE_VALIDATION: "1"
         ASFW_DICE_MULTIRATE_VALIDATION: "1"
+        ASFW_ENABLE_DIGI003_EXPERIMENTAL: "0"
+        ASFW_DIGI003_AVID_LIFECYCLE: "0"
         GCC_PREPROCESSOR_DEFINITIONS:
           - "$(inherited)"
           - "ASFW_AVC_MULTIRATE_VALIDATION=$(ASFW_AVC_MULTIRATE_VALIDATION)"
           - "ASFW_DICE_MULTIRATE_VALIDATION=$(ASFW_DICE_MULTIRATE_VALIDATION)"
+          - "ASFW_ENABLE_DIGI003_EXPERIMENTAL=$(ASFW_ENABLE_DIGI003_EXPERIMENTAL)"
+          - "ASFW_DIGI003_AVID_LIFECYCLE=$(ASFW_DIGI003_AVID_LIFECYCLE)"
         SDKROOT: driverkit
         DRIVERKIT_DEPLOYMENT_TARGET: "25.0"
         PRODUCT_NAME: net.asfw.driver
@@ -156,7 +161,14 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: ASFWDriver/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: "ASFireWire Driver"
-        CLANG_CXX_LANGUAGE_STANDARD: gnu++26
+        # DriverKit 25.5 redeclares placement new without C++26 constexpr.
+        CLANG_CXX_LANGUAGE_STANDARD: gnu++23
+        # IIG emits DriverKit headers first; load libc++ placement new before
+        # the SDK's unannotated forward declaration to preserve ABI attributes.
+        OTHER_CPLUSPLUSFLAGS:
+          - "$(inherited)"
+          - "-include"
+          - "new"
         CLANG_ENABLE_MODULES: YES
         EXCLUDED_SOURCE_FILE_NAMES: "*.md"
         FRAMEWORK_SEARCH_PATHS:

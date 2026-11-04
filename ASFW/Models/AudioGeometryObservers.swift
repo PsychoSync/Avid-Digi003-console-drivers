@@ -25,6 +25,16 @@ import Foundation
 /// One interrupt covers one completion group, so interrupts are packets ÷ group size —
 /// doing that division in the wrong direction would misreport the cadence by group size.
 struct AudioCadenceObserver: Equatable {
+    enum Activity: Equatable {
+        case idle, waiting, stalled, running
+    }
+
+    static func activity(isStreaming: Bool, packetRate: Double?) -> Activity {
+        guard isStreaming else { return .idle }
+        guard let packetRate else { return .waiting }
+        return packetRate == 0 ? .stalled : .running
+    }
+
     /// A gap longer than this means the samples are not comparable — the app
     /// was suspended, the machine slept, or the panel was off screen. Re-baseline
     /// instead of dividing a large counter delta by a small elapsed time.

@@ -18,3 +18,38 @@ following works, used strictly as behavioral references (no code copied):
   - Apple IOFireWireFamily, IOFireWireAVC, IOFireWireSBP2 (APSL-2.0)
   - libffado (GPL-2.0/GPL-3.0)
   - snd-firewire-ctl-services (GPL-3.0)
+
+---
+
+PRIVATE DIGI 003 TEST CHECKOUT: GPL EXCEPTION
+
+The following local experimental files are GPL-2.0-or-later, NOT Apache-2.0:
+  - ASFWDriver/Audio/Wire/Digi003/Digi003DotTransform.hpp
+  - ASFWDriver/Audio/Wire/Digi003/Digi003PlaybackCodec.hpp
+  - ASFWDriver/Audio/Wire/Digi003/Digi003TxPacketProducer.hpp
+  - ASFWDriver/Audio/Wire/Digi003/Digi003ProductionTx.hpp
+  - ASFWDriver/Audio/Protocols/Digi003/Digi003HostSession.hpp
+  - ASFWDriver/Audio/Protocols/Digi003/Digi003DeviceProtocol.hpp
+  - tests/devices/Digi003PlaybackTests.cpp
+  - tests/devices/Digi003PacketTests.cpp
+  - tests/devices/Digi003HostSessionTests.cpp
+
+The DOT transform and known-answer vectors are adapted from x42/003amdtp,
+revision aed4d8ab187d2a4ea63d9d3486852a6e1cea8ddc:
+  https://github.com/x42/003amdtp
+Copyright (C) 2012,2015 Robin Gareus <robin@gareus.org>
+Copyright (C) 2012 Damien Zammit <damien@zamaudio.com>
+Local C++ adaptation, playback framing and ordered host/session integration:
+Copyright (c) 2026 ASFireWire Project
+
+See LICENSES/GPL-2.0-or-later.txt for the GNU GPL version 2. The imported
+work permits GPL version 2 or, at your option, a later version.
+
+The local owner explicitly authorized this import for private testing.
+This does not relicense the imported work or grant an Apache-compatible
+exception. Do not publish these changes as an Apache-only contribution.
+Redistribution of a combined work must satisfy the applicable licenses;
+upstream integration requires a compatible licensing decision.
+The local driver now includes these headers in its production composition.
+Automatic selection remains OFF by default. Setting the explicit experimental
+build option does not remove the GPL obligations or qualify the hardware.

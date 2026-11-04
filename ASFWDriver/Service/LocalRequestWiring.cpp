@@ -22,6 +22,7 @@
 #include "../Logging/Logging.hpp"
 #include "../Protocols/AVC/FCPResponseRouter.hpp"
 #include "../Audio/Protocols/DICE/Core/DiceNotificationRouter.hpp"
+#include "../Audio/Protocols/Digi003/Digi003Notifications.hpp"
 #include "../Audio/Protocols/DICE/Core/DICETypes.hpp"
 #include "../Audio/Protocols/Fireworks/EfcResponseMailbox.hpp"
 #include "../Audio/Protocols/MOTU/MotuNotificationMailbox.hpp"
@@ -182,6 +183,18 @@ private:
     ASFW::Audio::DICE::DiceNotificationRouter* router_;
 };
 
+class Digi003LocalHandler final : public ILocalAddressHandler {
+public:
+    explicit Digi003LocalHandler(std::shared_ptr<ASFW::Audio::Digi003::Digi003Notifications> notifications)
+        : notifications_(std::move(notifications)) {}
+    const char* Name() const noexcept override { return "Digi003"; }
+    LocalRequestResult HandleLocalRequest(const LocalRequestContext& ctx) override {
+        return notifications_->HandleLocalRequest(ctx);
+    }
+private:
+    std::shared_ptr<ASFW::Audio::Digi003::Digi003Notifications> notifications_;
+};
+
 class MotuLocalHandler final : public ILocalAddressHandler {
 public:
     [[nodiscard]] const char* Name() const noexcept override { return "MOTU"; }
@@ -335,6 +348,9 @@ void WireLocalRequestDispatch(::ServiceContext& ctx) {
         dispatch->AddHandler(std::make_unique<FcpLocalHandler>(d.fcpResponseRouter.get()));
     }
     dispatch->AddHandler(std::make_unique<DiceLocalHandler>(d.diceNotifications.get()));
+    if (d.digi003Notifications) {
+        dispatch->AddHandler(std::make_unique<Digi003LocalHandler>(d.digi003Notifications));
+    }
     dispatch->AddHandler(std::make_unique<FireworksEfcLocalHandler>());
     dispatch->AddHandler(std::make_unique<MotuLocalHandler>());
     if (d.sbp2AddressSpaceManager) {

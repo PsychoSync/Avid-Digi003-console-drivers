@@ -20,6 +20,7 @@ struct ModernContentView: View {
     @StateObject private var avcReportStore: AvcReportStore
     @StateObject private var avcUnitsStore: AvcUnitsStore
     @StateObject private var deviceControlsVM: DeviceControlsViewModel
+    @StateObject private var digi003SurfaceVM: Digi003SurfaceViewModel
     @StateObject private var mcpVM: ASFWMCPControlViewModel
     @StateObject private var roundTripVM: RoundTripLatencyViewModel
     @State private var publishedAudioDevices: [AudioWrapperDevice] = []
@@ -48,6 +49,7 @@ struct ModernContentView: View {
         _avcReportStore = StateObject(wrappedValue: AvcReportStore(connector: debugViewModel.connector))
         _avcUnitsStore = StateObject(wrappedValue: AvcUnitsStore(connector: debugViewModel.connector))
         _deviceControlsVM = StateObject(wrappedValue: DeviceControlsViewModel(source: debugViewModel.connector))
+        _digi003SurfaceVM = StateObject(wrappedValue: Digi003SurfaceViewModel(connector: debugViewModel.connector))
         _mcpVM = StateObject(wrappedValue: ASFWMCPControlViewModel(connector: debugViewModel.connector))
         // A measurement owns the audio device; the app's own driver reads would
         // perturb the timing, so they pause for its duration. Paused: the 2 s
@@ -74,6 +76,7 @@ struct ModernContentView: View {
         case busInspector = "Bus Inspector"
         case avcUnits = "AV/C Units"
         case deviceControls = "Device Controls"
+        case digi003Surface = "Digi 003 Surface Lab"
         case avcCommands = "AV/C Commands"
         case controller = "Controller Status"
         case async = "Async Commands"
@@ -101,6 +104,7 @@ struct ModernContentView: View {
             case .busInspector: return "network"
             case .avcUnits: return "music.note"
             case .deviceControls: return "slider.vertical.3"
+            case .digi003Surface: return "slider.horizontal.3"
             case .avcCommands: return "command"
             case .controller: return "cpu"
             case .async: return "bolt.horizontal.circle"
@@ -124,7 +128,7 @@ struct ModernContentView: View {
         var group: SidebarGroup {
             switch self {
             case .overview, .about: .general
-            case .busInspector, .avcUnits, .deviceControls, .audioAnalyzer: .devices
+            case .busInspector, .avcUnits, .deviceControls, .digi003Surface, .audioAnalyzer: .devices
             case .dvCapture: .video
             case .diagnostics, .diceReport, .avcReport: .reports
             case .logs, .loggingSettings: .support
@@ -143,6 +147,7 @@ struct ModernContentView: View {
             guard showAdvancedTools || !requiresAdvancedTools else { return false }
             switch self {
             case .avcUnits, .avcCommands, .avcReport: return hasAVCDevice
+            case .digi003Surface: return true
             case .diceReport, .diceDiagnostics: return hasDICEDevice
             case .audioAnalyzer, .audioTelemetry, .audioGeometry, .roundTripLatency:
                 return hasASFWAudioDevice
@@ -216,6 +221,8 @@ struct ModernContentView: View {
                     AvcUnitsView(store: avcUnitsStore, connector: debugVM.connector, developerTools: showAdvancedTools)
                 case .deviceControls:
                     DeviceControlsView(model: deviceControlsVM)
+                case .digi003Surface:
+                    Digi003SurfaceView(model: digi003SurfaceVM)
                 case .avcCommands:
                     AVCCommandView(viewModel: debugVM)
                 case .controller:

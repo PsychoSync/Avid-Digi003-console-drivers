@@ -73,6 +73,7 @@ enum class DeviceDefinitionId : uint32_t {
     MotuUltraliteMk3Hybrid, MotuAudioExpress, Motu828mk3Hybrid, Motu896mk3Hybrid, MotuTrack16, Motu4pre,
     MotuV4hdSubdevice0, MotuV4hdSubdevice1, MotuV4hdSubdevice2, MotuV4hdSubdevice3,
     PrismSoundOrpheus,
+    Digi003Console,
 };
 
 enum class AudioFamilyProviderId : uint8_t {
@@ -89,7 +90,8 @@ enum class AudioFamilyProviderId : uint8_t {
     RmeRegister,
 
     /// Alias for the last real member; see the note on ProfileBuilderId.
-    kLastValid = RmeRegister,
+    Digi003,
+    kLastValid = Digi003,
 };
 
 enum class ProbePolicyId : uint8_t {
@@ -115,7 +117,8 @@ enum class ProbePolicyId : uint8_t {
     RmeRegister,
 
     /// Alias for the last real member; see the note on ProfileBuilderId.
-    kLastValid = RmeRegister,
+    Digi003Register,
+    kLastValid = Digi003Register,
 };
 
 /// Device preparation that must run before an identity can become anything
@@ -178,7 +181,8 @@ enum class ProfileBuilderId : uint16_t {
     Motu828, Motu896, Motu896mk3, MotuUltraliteMk3, MotuTravelerMk3,
     MotuTrack16,
     Orpheus,
-    kLastValid = Orpheus,
+    Digi003,
+    kLastValid = Digi003,
 };
 
 /// Concrete protocol class chosen by the catalog. This is deliberately
@@ -200,7 +204,8 @@ enum class ProtocolImplementationId : uint8_t {
     RmeFireface,
     GenericAvc,
     Orpheus,
-    kLastValid = Orpheus,
+    Digi003,
+    kLastValid = Digi003,
 };
 
 /// AMDTP cadence a device must be driven at regardless of what it reports.

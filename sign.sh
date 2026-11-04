@@ -46,7 +46,16 @@ ok()  { echo "[OK] $*"; }
 DEXT_PATH="$(find "${APP_PATH}/Contents/Library/SystemExtensions" -maxdepth 1 -name '*.dext' -print -quit 2>/dev/null || true)"
 [[ -n "${DEXT_PATH}" ]] || { err "No .dext found under ${APP_PATH}/Contents/Library/SystemExtensions"; exit 1; }
 
-# Sign inner-first: the dext, then the enclosing app.
+# Sign embedded frameworks and libraries inner-first, then the dext and app.
+CONTENTS_PATH="${APP_PATH}/Contents"
+if [[ -d "${CONTENTS_PATH}" ]]; then
+  while IFS= read -r -d '' EMBEDDED_CODE; do
+    log "Signing embedded code: ${EMBEDDED_CODE}"
+    codesign --force --sign - --timestamp=none "${EMBEDDED_CODE}"
+  done < <(find "${CONTENTS_PATH}" -depth \
+    \( -type d -name '*.framework' -o -type f -name '*.dylib' \) -print0)
+fi
+
 log "Signing dext: ${DEXT_PATH}"
 codesign --force --sign - --timestamp=none \
   --entitlements "${DEXT_ENTITLEMENTS}" \

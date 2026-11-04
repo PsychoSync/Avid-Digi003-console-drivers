@@ -80,6 +80,7 @@ class IUnitRegistry;
 namespace ASFW::Audio::DICE {
 class DiceNotificationRouter;
 } // namespace ASFW::Audio::DICE
+namespace ASFW::Audio::Digi003 { class Digi003Notifications; }
 
 namespace ASFW::Protocols::AVC {
 class AVCDiscovery;
@@ -147,6 +148,7 @@ class ControllerCore final : private Role::IPhyConfigReset,
         // Attributes DICE notification writes to their device. Read by the
         // local request dispatch; the DICE protocols and backend register with it.
         std::shared_ptr<ASFW::Audio::DICE::DiceNotificationRouter> diceNotifications;
+        std::shared_ptr<ASFW::Audio::Digi003::Digi003Notifications> digi003Notifications;
 
         std::shared_ptr<ASFW::Protocols::AVC::AVCDiscovery> avcDiscovery;
         std::shared_ptr<ASFW::Protocols::AVC::FCPResponseRouter> fcpResponseRouter;

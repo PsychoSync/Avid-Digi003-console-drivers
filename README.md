@@ -77,6 +77,15 @@ in the app, or telemetry showing packets, does not establish playback or capture
 
 ## Testing and contributing
 
+Local C++ builds use **C++23** consistently in Xcode and CMake. DriverKit 25.5
+declares placement `new` without the `constexpr` required by libc++ in C++26.
+The driver target also loads the standard `<new>` header before DriverKit headers
+(including generated IIG sources), avoiding an ABI-attribute redeclaration error.
+These settings live in [project.yml](project.yml); regenerate with `xcodegen generate`
+after changing them. No SDK header edits or diagnostic suppression are required.
+Descriptor offsets retain saturating arithmetic through the checked C++23 helper
+in [ParseReader.hpp](ASFWDriver/Protocols/AVC/Descriptors/ParseReader.hpp).
+
 Hardware tests, reproducible failures, diagnostic traces, and regression reports are
 particularly valuable. A well-documented failed test can help as much as a success.
 

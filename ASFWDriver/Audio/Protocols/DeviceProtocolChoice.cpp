@@ -41,6 +41,8 @@ ChooseAudioBackend(
             return AudioBackendKind::MotuRegister;
         case AudioFamilyProviderId::RmeRegister:
             return AudioBackendKind::RmeRegister;
+        case AudioFamilyProviderId::Digi003:
+            return AudioBackendKind::Digi003;
         case AudioFamilyProviderId::GenericAvc:
         case AudioFamilyProviderId::BeBoB:
         case AudioFamilyProviderId::OXFW:

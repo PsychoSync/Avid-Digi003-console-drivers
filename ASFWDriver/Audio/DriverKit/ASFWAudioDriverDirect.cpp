@@ -142,6 +142,8 @@ bool BindDirectAudioSkeleton(ASFWAudioDriver_IVars& ivars,
         } else if (profile->TxWireFormat() ==
                    ASFW::Encoding::AudioWireFormat::kRawPcm24Upper24In32LE) {
             wireFormat = ASFW::Audio::Runtime::AudioWireFormat::kRawPcm24Upper24In32LE;
+        } else if (profile->TxWireFormat() == ASFW::Encoding::AudioWireFormat::kDigi003) {
+            wireFormat = ASFW::Audio::Runtime::AudioWireFormat::kDigi003;
         }
     }
 

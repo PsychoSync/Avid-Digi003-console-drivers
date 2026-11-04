@@ -33,6 +33,7 @@
 #include <array>
 
 namespace ASFW::Audio {
+namespace Runtime { class IDirectAudioBindingSource; }
 
 class FamilyDriver {
 public:
@@ -46,6 +47,7 @@ public:
     };
     struct StopPolicy {
         bool stopHostContextsBeforeDevice{false};
+        bool quiesceDeviceBeforeHostStop{false};
     };
     struct StartReadinessPolicy {
         bool requireTransmitTiming{false};
@@ -54,6 +56,10 @@ public:
     };
     [[nodiscard]] virtual StartReadinessPolicy GetStartReadinessPolicy() const noexcept { return {}; }
     virtual ~FamilyDriver() = default;
+    // Called with host contexts stopped; the source outlives this session run.
+    [[nodiscard]] virtual IOReturn BindHostStream(Runtime::IDirectAudioBindingSource*) {
+        return kIOReturnSuccess;
+    }
 
     // Service teardown: once `cancel` reads true, waits give up and no new
     // device work starts. Null clears it.
@@ -80,6 +86,9 @@ public:
         const AudioDuplexChannels& channels) = 0;
     [[nodiscard]] virtual ResourcePolicy GetResourcePolicy() const noexcept { return {}; }
     [[nodiscard]] virtual StopPolicy GetStopPolicy() const noexcept { return {}; }
+    // Opt-in host-first stop phase. Callbacks are still live: do not unbind or
+    // reset packet state here. Failure does not skip host quiescence/final Stop.
+    [[nodiscard]] virtual IOReturn QuiesceBeforeHostStop() { return kIOReturnUnsupported; }
     // Families with device settle time after their enable command may raise
     // the shared session delay; absent preserves the resolved profile value.
     [[nodiscard]] virtual std::optional<uint32_t> PostEnableDelayMs() const noexcept { return std::nullopt; }

@@ -76,6 +76,17 @@ public:
     // Selector 1017: the last DICE receiver dump; input is a GUID.
     kern_return_t GetDiceReceiverDump(IOUserClientMethodArguments* args);
 
+    // Selector 1018: raw Digi003 slot-zero packets; no hardware transactions.
+    kern_return_t GetDigi003ConsoleCapture(IOUserClientMethodArguments* args);
+
+    // Selector 1019: queue opaque bytes for the Digi003 console port of the
+    // running playback stream (empty request = status). Bytes reach hardware
+    // only while that stream runs; stream (re)configuration discards them.
+    kern_return_t SendDigi003ConsoleBytes(IOUserClientMethodArguments* args);
+
+    // Selector 1020: validated native surface commands; motor permission is explicit.
+    kern_return_t SendDigi003SurfaceCommand(IOUserClientMethodArguments* args);
+
 private:
     ASFWDriver* driver_{nullptr};
     Diagnostics::DiagnosticsService* service_{nullptr};

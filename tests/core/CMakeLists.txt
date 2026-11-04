@@ -9,6 +9,10 @@ macro(add_core_test TARGET_NAME)
     gtest_discover_tests(${TARGET_NAME})
 endmacro()
 
+add_core_test(AsyncWatchdogPolicyTests
+    AsyncWatchdogPolicyTests.cpp
+)
+
 # Gap Count Optimizer Tests
 add_core_test(GapCountOptimizerTests
     GapCountOptimizerTests.cpp

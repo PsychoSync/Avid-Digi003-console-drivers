@@ -42,6 +42,7 @@ AudioCoordinator::AudioCoordinator(IOService* driver,
 
     host_.Install(AudioBackendKind::Dice, diceAdapter_);
     host_.Install(AudioBackendKind::RmeRegister, rmeAdapter_);
+    host_.Install(AudioBackendKind::Digi003, digi003Adapter_);
     host_.Install(AudioBackendKind::Avc, avcAdapter_);
     host_.Install(AudioBackendKind::MotuRegister, motuAdapter_);
 

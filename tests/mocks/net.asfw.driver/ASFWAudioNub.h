@@ -23,6 +23,13 @@ public:
         ASFW::Audio::Runtime::RemoteDeviceStopResult::Publish(remoteStopResult, status);
     }
     virtual ~ASFWAudioNub() = default;
+    uint32_t sourceNode{1};
+    kern_return_t sourceNodeStatus{kIOReturnSuccess};
+    kern_return_t ReadHostSourceNode(uint32_t* outNode) {
+        if (!outNode) return kIOReturnBadArgument;
+        *outNode = sourceNode;
+        return sourceNodeStatus;
+    }
     void SetStreamMode(uint32_t) {}
     void SetGuid(uint64_t) {}
     // Mirrors the real nub: 48 kHz until RefreshFromProperties finds the

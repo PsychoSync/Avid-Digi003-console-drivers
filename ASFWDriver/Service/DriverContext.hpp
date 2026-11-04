@@ -41,7 +41,8 @@ class SBP2TargetBridge;
 struct ServiceContext {
     // Interrupt callback progress is sampled only by the watchdog diagnostics.
     std::atomic<uint64_t> irqEntries{0}, irqExits{0};
-    uint32_t irqProbeTicks{0}, irqPendingSamples{0}, irqProbeReports{0};
+    uint64_t lastIrqProbeUsec{0};
+    uint32_t irqPendingSamples{0}, irqProbeReports{0};
     uint64_t irqProbeLastEntries{0};
     // One master-enable retrigger per stall, issued by the watchdog; the next
     // probe reports whether the ISR was entered again.

@@ -16,6 +16,7 @@
 #include "../Host/DiceFamilyAdapter.hpp"
 #include "../Host/MotuFamilyAdapter.hpp"
 #include "../Host/RmeFamilyAdapter.hpp"
+#include "../Host/Digi003FamilyAdapter.hpp"
 
 #include "../../Logging/Logging.hpp"
 
@@ -125,6 +126,7 @@ private:
     // Adapters are declared before the host so they outlive its teardown.
     Host::DiceFamilyAdapter diceAdapter_;
     Host::RmeFamilyAdapter rmeAdapter_;
+    Host::Digi003FamilyAdapter digi003Adapter_;
     Host::AvcFamilyAdapter avcAdapter_;
     Host::MotuFamilyAdapter motuAdapter_;
     Host::AudioDeviceHost host_;

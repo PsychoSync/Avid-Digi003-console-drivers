@@ -8,7 +8,6 @@
 #include "DescriptorTypeCodes.hpp"
 
 #include <algorithm>
-#include <numeric>
 
 namespace ASFW::Protocols::AVC::Descriptors {
 
@@ -257,7 +256,7 @@ Parsed<MusicSubunitStatus> MusicSubunitDescriptorParser::ParseStatusDescriptor(
                 break;
         }
 
-        offset = std::add_sat(offset, consumed);
+        offset = SaturatingOffset(offset, consumed);
     }
 
     AssignMusicPlugLabels(status);

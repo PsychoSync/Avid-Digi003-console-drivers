@@ -18,6 +18,7 @@
 #include "../Engine/Direct/Tx/MidiTxComposer.hpp"
 #include "../Wire/MOTU/MotuPayloadWriter.hpp"
 #include "../Wire/MOTU/MotuDeviceTiming.hpp"
+#include "../Wire/Digi003/Digi003ProductionTx.hpp"
 #include "../../Isoch/Core/IsochTxQueue.hpp"
 #include "../../Logging/Logging.hpp"
 #include "../../Common/TimingUtils.hpp"
@@ -257,6 +258,7 @@ struct AudioDriverRuntimeState {
     uint64_t txMissedFinalityAtStart{0};
 
     ASFW::Protocols::Audio::DICE::DiceTxStreamEngine txStreamEngine;
+    std::unique_ptr<ASFW::Audio::Digi003::Digi003ProductionTx> digi003Tx;
 
     // MIDI TX composition into the primary stream's MPX slot (see
     // Engine/Direct/Tx/MidiTxComposer.hpp). Entirely inert unless the endpoint

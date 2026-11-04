@@ -63,6 +63,10 @@ bool HandleOutputWriteEnd(ASFWAudioDriver_IVars& ivars,
                           uint64_t sampleTime,
                           uint64_t hostTime,
                           uint32_t ioBufferFrameSize) noexcept {
+    if (ivars.runtime.digi003Tx &&
+        control.fatalGeneration.load(std::memory_order_acquire) != 0) {
+        return false;
+    }
     // CoreAudio may choose a larger span than kHalIoPeriodFrames while
     // remaining within the stream ring; the ring capacity is the hard bound.
     if (ioBufferFrameSize > ivars.runtime.directAudioGraph.memory.outputFrameCapacity) {
@@ -91,7 +95,27 @@ bool HandleOutputWriteEnd(ASFWAudioDriver_IVars& ivars,
     // frame has ~1 ms between this write and its packet's deadline, and queue
     // wakes were measured up to 13.7 ms late on hardware, leaving packets
     // silent. This thread is the fill's only owner.
-    FillTransmitPayloads(ivars);
+    if (ivars.runtime.digi003Tx) {
+        const auto& memory = ivars.runtime.directAudioGraph.memory;
+        const ASFW::Protocols::Audio::AMDTP::HostAudioBufferView view{
+            memory.outputBase, sampleTime, ioBufferFrameSize, memory.outputFrameCapacity, memory.outputChannels};
+        const auto handoff = ivars.runtime.digi003Tx->Submit(view);
+        if (!handoff) {
+            control.fatalReason.store(ASFW::Audio::Runtime::FatalStreamReason::TxSlotInvariant,
+                                      std::memory_order_release);
+            control.fatalGeneration.fetch_add(1, std::memory_order_release);
+            ivars.runtime.txActive.store(false, std::memory_order_release);
+            if (auto* queue = ivars.runtime.txSlotProvider.queueControl) {
+                queue->statusWord.store(ASFW::Isoch::IsochTxQueueStatus::kProducerFault,
+                                        std::memory_order_release);
+            }
+            ASFW_LOG_ERROR(Audio, "[Digi003] HAL owned handoff failed frame=%llu frames=%u reason=%u",
+                           sampleTime, ioBufferFrameSize, static_cast<unsigned>(handoff.error()));
+            return false;
+        }
+    } else {
+        FillTransmitPayloads(ivars);
+    }
 
     // Wake the producer so packet arming keeps pace with CoreAudio. The
     // coalescing latch keeps this RT callback to at most one outstanding
@@ -144,6 +168,7 @@ uint64_t TxFirstWritablePacket(const ASFW::Isoch::IsochTxQueueControl& queue) no
 }
 
 void FillTransmitPayloads(ASFWAudioDriver_IVars& ivars) noexcept {
+    if (ivars.runtime.digi003Tx) return;
     auto* control = ivars.runtime.directAudioGraph.control;
     const auto* queue = ivars.runtime.txSlotProvider.queueControl;
     const auto& memory = ivars.runtime.directAudioGraph.memory;

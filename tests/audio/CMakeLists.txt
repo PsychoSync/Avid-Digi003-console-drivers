@@ -15,6 +15,7 @@ add_executable(IsochReceiveContextTests
     IsochRxDmaRingTests.cpp
     IsochRxTimingTests.cpp
     MidiReceivePathTests.cpp
+    Digi003ProductionRxTests.cpp
     "${ASFW_DRIVER_DIR}/Isoch/Receive/IsochReceiveContext.cpp"
     "${ASFW_DRIVER_DIR}/Isoch/Receive/IsochRxDmaRing.cpp"
     "${ASFW_DRIVER_DIR}/Audio/Engine/Direct/AudioClockPublisher.cpp"
@@ -499,4 +500,3 @@ add_audio_test(OrpheusControlModelTests
     "${ASFW_DRIVER_DIR}/Audio/Controls/CoreAudioProjection.cpp"
     "${ASFW_DRIVER_DIR}/Audio/Model/Topology/Validate.cpp"
 )
-

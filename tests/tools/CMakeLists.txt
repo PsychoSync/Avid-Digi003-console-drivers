@@ -42,6 +42,22 @@ target_link_libraries(ToneIoTests PRIVATE
 gtest_discover_tests(ToneIoTests)
 
 find_package(Python3 COMPONENTS Interpreter QUIET)
+if (APPLE AND Python3_Interpreter_FOUND)
+    add_executable(Digi003ConsoleSendTool "${ASFW_TOOLS_DIR}/digi003-console-send.cpp")
+    target_link_libraries(Digi003ConsoleSendTool PRIVATE
+        "-framework IOKit" "-framework CoreFoundation")
+    target_compile_options(Digi003ConsoleSendTool PRIVATE -Wall -Wextra -Werror)
+    add_test(NAME Digi003ConsoleSendCliTests
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_digi003_console_send.py"
+                "$<TARGET_FILE:Digi003ConsoleSendTool>")
+    add_executable(Digi003ConsoleCaptureTool "${ASFW_TOOLS_DIR}/digi003-console-capture.cpp")
+    target_link_libraries(Digi003ConsoleCaptureTool PRIVATE
+        "-framework IOKit" "-framework CoreFoundation")
+    target_compile_options(Digi003ConsoleCaptureTool PRIVATE -Wall -Wextra -Werror)
+    add_test(NAME Digi003ConsoleCaptureCliTests
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_digi003_console_capture.py"
+                "$<TARGET_FILE:Digi003ConsoleCaptureTool>")
+endif()
 if (Python3_Interpreter_FOUND)
     add_test(NAME AnalyzeRtlPyTests
         COMMAND "${Python3_EXECUTABLE}" -m unittest -v test_analyze_rtl

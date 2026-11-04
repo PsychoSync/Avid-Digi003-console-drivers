@@ -294,6 +294,7 @@ class AsyncSubsystem : public IAsyncControllerPort {
     std::atomic<uint64_t> watchdogDrainedCompletions_{0};
     std::atomic<uint64_t> watchdogContextsRearmed_{0};
     std::atomic<uint64_t> watchdogLastTickUsec_{0};
+    uint64_t lastRxWatchdogUsec_{0};
 
     struct PendingCommandState {
         ReadParams params{};

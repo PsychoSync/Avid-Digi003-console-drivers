@@ -78,6 +78,8 @@ final class ASFWDriverConnector: ObservableObject {
         case getDiceReceiverLock = 1015
         case requestDiceReceiverDump = 1016
         case getDiceReceiverDump = 1017
+        // Validated Digi 003 LED, ring, meter, display and explicitly permitted motor output.
+        case sendDigi003SurfaceCommand = 1020
     }
 
     // MARK: - Re-exported Models

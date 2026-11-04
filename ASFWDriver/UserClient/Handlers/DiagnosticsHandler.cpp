@@ -5,6 +5,9 @@
 #include "../../Audio/Protocols/IDeviceProtocol.hpp"
 #include "../../Audio/Diagnostics/DICE/DiceLockSnapshot.hpp"
 #include "../../Audio/Diagnostics/DICE/DiceReceiverDumpSnapshot.hpp"
+#include "../../Audio/Wire/Digi003/Digi003ConsoleCapture.hpp"
+#include "../../Audio/Wire/Digi003/Digi003ConsoleTransmit.hpp"
+#include "../../Audio/Wire/Digi003/Digi003SurfaceCommand.hpp"
 #include "../../Diagnostics/DiagnosticsService.hpp"
 #include "../../Async/AsyncSubsystem.hpp"
 #include "../../Async/Interfaces/IAsyncSubsystemPort.hpp"
@@ -263,6 +266,104 @@ OSData* StructInput(IOUserClientMethodArguments* args) {
 #endif
 }
 } // namespace
+
+kern_return_t DiagnosticsHandler::GetDigi003ConsoleCapture(IOUserClientMethodArguments* args) {
+    if (!args || !args->structureInput) return kIOReturnBadArgument;
+    auto* input = StructInput(args);
+    using namespace ASFW::Audio::Digi003;
+    if (!input || input->getLength() != sizeof(ConsoleCaptureRequest)) return kIOReturnBadArgument;
+    ConsoleCaptureRequest request{};
+    std::memcpy(&request, input->getBytesNoCopy(), sizeof(request));
+    if (request.version != kConsoleCaptureVersion || request.reserved != 0) {
+        return kIOReturnBadArgument;
+    }
+    ConsoleCapturePage page{};
+    static_assert(sizeof(page) <= kStructOutputLimit);
+    if (!ConsoleCaptureRing::Shared().Query(request.afterSequence, page)) return kIOReturnBusy;
+    auto* output = OSData::withBytes(&page, sizeof(page));
+    if (!output) return kIOReturnNoMemory;
+    args->structureOutput = output;
+    args->structureOutputDescriptor = nullptr;
+    return kIOReturnSuccess;
+}
+
+kern_return_t DiagnosticsHandler::SendDigi003ConsoleBytes(IOUserClientMethodArguments* args) {
+    if (!args || !args->structureInput) return kIOReturnBadArgument;
+    auto* input = StructInput(args);
+    using namespace ASFW::Audio::Digi003;
+    if (!input || input->getLength() != sizeof(ConsoleTransmitRequestWithPort)) {
+        return kIOReturnBadArgument;
+    }
+    uint32_t version{};
+    std::memcpy(&version, input->getBytesNoCopy(), sizeof(version));
+    auto& queue = ConsoleTransmitQueue::Shared();
+    bool clear{};
+    std::array<uint8_t, kConsoleTransmitRequestBytes> byteStorage{};
+    size_t byteCount{};
+    uint8_t streamIndex{kConsoleControlStreamIndex};
+    if (version == kConsoleTransmitVersion) {
+        ConsoleTransmitRequest request{};
+        std::memcpy(&request, input->getBytesNoCopy(), sizeof(request));
+        if (request.reserved != 0 || (request.flags & ~kConsoleTransmitFlagClear) != 0 ||
+            request.length > request.bytes.size()) return kIOReturnBadArgument;
+        clear = (request.flags & kConsoleTransmitFlagClear) != 0;
+        byteCount = request.length;
+        byteStorage = request.bytes;
+    } else if (version == kConsoleTransmitVersionWithPort) {
+        ConsoleTransmitRequestWithPort request{};
+        std::memcpy(&request, input->getBytesNoCopy(), sizeof(request));
+        if ((request.flags & ~kConsoleTransmitFlagClear) != 0 ||
+            request.length > request.bytes.size()) return kIOReturnBadArgument;
+        clear = (request.flags & kConsoleTransmitFlagClear) != 0;
+        if (request.streamIndex > UINT8_MAX) return kIOReturnBadArgument;
+        streamIndex = static_cast<uint8_t>(request.streamIndex);
+        if (streamIndex != kMidiPort1StreamIndex &&
+            streamIndex != kMidiPort2StreamIndex &&
+            streamIndex != kConsoleControlStreamIndex) return kIOReturnBadArgument;
+        byteCount = request.length;
+        byteStorage = request.bytes;
+    } else {
+        return kIOReturnBadArgument;
+    }
+    if (byteCount || clear) {
+        if (!queue.Enqueue(std::span(byteStorage).first(byteCount), clear, streamIndex)) {
+            return kIOReturnNoSpace;
+        }
+    }
+    ConsoleTransmitStatus status{};
+    if (!queue.Snapshot(status)) return kIOReturnBusy;
+    auto* output = OSData::withBytes(&status, sizeof(status));
+    if (!output) return kIOReturnNoMemory;
+    args->structureOutput = output;
+    args->structureOutputDescriptor = nullptr;
+    return kIOReturnSuccess;
+}
+
+kern_return_t DiagnosticsHandler::SendDigi003SurfaceCommand(IOUserClientMethodArguments* args) {
+    if (!args || !args->structureInput) return kIOReturnBadArgument;
+    auto* input = StructInput(args);
+    using namespace ASFW::Audio::Digi003;
+    if (!input || input->getLength() != sizeof(SurfaceCommandRequest)) return kIOReturnBadArgument;
+    SurfaceCommandRequest request{};
+    std::memcpy(&request, input->getBytesNoCopy(), sizeof(request));
+    const auto message = EncodeSurfaceCommand(request);
+    if (!message) {
+        ASFW_LOG(UserClient, "Digi003 surface command rejected: kind=%u error=%u",
+            static_cast<unsigned>(request.kind), static_cast<unsigned>(message.error()));
+        return kIOReturnBadArgument;
+    }
+    const SurfaceCommandReply reply{.acceptedBytes = message->length};
+    auto* output = OSData::withBytes(&reply, sizeof(reply));
+    if (!output) return kIOReturnNoMemory;
+    if (!ConsoleTransmitQueue::Shared().Enqueue(
+        std::span(message->bytes).first(message->length), false, kConsoleControlStreamIndex)) {
+        output->release();
+        return kIOReturnNoSpace;
+    }
+    args->structureOutput = output;
+    args->structureOutputDescriptor = nullptr;
+    return kIOReturnSuccess;
+}
 
 kern_return_t DiagnosticsHandler::RequestDiceReceiverDump(IOUserClientMethodArguments* args) {
     if (!args || !driver_ || !args->structureInput) return kIOReturnBadArgument;

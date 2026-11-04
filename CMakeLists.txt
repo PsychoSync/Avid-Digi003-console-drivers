@@ -14,7 +14,7 @@ project(ASFW
 # Build Configuration
 # ==============================================================================
 
-set(CMAKE_CXX_STANDARD 26)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
@@ -137,6 +137,8 @@ if(ASFW_FULL_BUILD_MODE)
     target_compile_options(ASFWDriver PRIVATE
         -isysroot "${DRIVERKIT_SDK_PATH}"
         -iframework "${DRIVERKIT_FRAMEWORK_PATH}"
+        # Match Xcode's libc++-before-DriverKit placement-new declarations.
+        -include new
     )
     
     # Include directories

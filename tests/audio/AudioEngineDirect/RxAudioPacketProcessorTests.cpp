@@ -294,6 +294,22 @@ TEST(RxAudioPacketProcessorTests, DataPacketDecodesAndReportsItsSyt) {
     EXPECT_EQ(result.framesDecoded, 3u);
 }
 
+TEST(RxAudioPacketProcessorTests, NoDataFdfNeverPublishesTrailingStalePcm) {
+    Fixture fixture;
+    fixture.inputBuffer.fill(0.25f);
+    RxAudioPacketProcessor processor(fixture.writer);
+    auto packet = MakePacket(MakeQuadlet0(kSlots), MakeQuadlet1(0xffff, 0xff), kSlots, 2);
+    for (size_t offset = 16; offset < packet.size(); offset += 4) {
+        StoreBigEndian(packet.data() + offset, 0x407fffffU);
+    }
+    const auto result = Process(processor, packet);
+    EXPECT_EQ(result.status, DirectRxWriteStatus::kAvailable);
+    EXPECT_EQ(result.framesDecoded, 0U);
+    EXPECT_EQ(fixture.control.inputProducedEndFrame.load(), 0U);
+    EXPECT_TRUE(std::all_of(fixture.inputBuffer.begin(), fixture.inputBuffer.end(),
+                            [](float sample) { return sample == 0.25f; }));
+}
+
 TEST(RxAudioPacketProcessorTests, EveryRejectStatusIsDistinct) {
     // The whole point of the split: no two faults share a value. If someone
     // collapses these again, the bring-up diagnosis stops working.

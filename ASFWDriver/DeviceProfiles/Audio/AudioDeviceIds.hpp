@@ -37,6 +37,12 @@ inline constexpr uint32_t kMboxProModelId = 0x000004;
 inline constexpr const char* kAvidVendorName   = "Avid";
 inline constexpr const char* kMboxProModelName = "Mbox Pro";
 
+inline constexpr uint32_t kDigi003UnitSpecifierId = 0x0000aa;
+inline constexpr uint32_t kDigi003UnitVersion = 0x000001;
+inline constexpr uint32_t kDigi003ConsoleModelId = 0x000001;
+inline constexpr const char* kDigi003VendorName = "Digidesign";
+inline constexpr const char* kDigi003ConsoleModelName = "003";
+
 inline constexpr const char* kRmeVendorName = "RME";
 inline constexpr const char* kRmeFireface400ModelName = "Fireface 400";
 inline constexpr const char* kRmeFireface800ModelName = "Fireface 800";

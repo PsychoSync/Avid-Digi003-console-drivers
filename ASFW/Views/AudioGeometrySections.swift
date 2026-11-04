@@ -296,14 +296,19 @@ struct InterruptCadenceSection: View {
     }
 
     private func observedText(_ rate: Double?, packetsPerGroup: UInt32) -> String {
-        guard let rate else { return "waiting…" }
-        if rate == 0 { return "stalled" }
+        switch AudioCadenceObserver.activity(isStreaming: s.isStreaming, packetRate: rate) {
+        case .idle: return "idle"
+        case .waiting: return "waiting…"
+        case .stalled: return "stalled"
+        case .running: break
+        }
         guard let hz = cadence.interruptsPerSecond(
             packetsPerGroup: packetsPerGroup, packetRate: rate) else { return "—" }
         return GeometryFormat.rate(hz)
     }
 
     private func observedTint(_ rate: Double?) -> Color? {
+        guard s.isStreaming else { return nil }
         guard let rate else { return nil }
         if rate == 0 { return .red }
         let expected = Double(s.isochCyclesPerSecond)
@@ -312,7 +317,8 @@ struct InterruptCadenceSection: View {
     }
 
     private var combinedRate: Double? {
-        guard let tx = cadence.txPacketsPerSecond,
+        guard s.isStreaming,
+              let tx = cadence.txPacketsPerSecond,
               let rx = cadence.rxPacketsPerSecond,
               s.txPacketsPerGroup != 0, s.rxPacketsPerGroup != 0 else { return nil }
         let txHz = tx / Double(s.txPacketsPerGroup)

@@ -3,6 +3,8 @@
 #include "Testing/HostDriverKitStubs.hpp"
 #include "Audio/Core/AudioEndpointRuntime.hpp"
 #include "Audio/Config/AudioConstants.hpp"
+#include "Audio/Protocols/Digi003/Digi003StreamGeometry.hpp"
+#include "Audio/Model/RateConfiguration.hpp"
 
 namespace {
 
@@ -292,4 +294,48 @@ TEST(AudioEndpointRuntime, PackedCaptureRetains34ChannelsAcrossRateChangesInOneA
     ASFW::Audio::Runtime::DirectAudioBindingSnapshot last{};
     ASSERT_TRUE(runtime.CopyDirectAudioBinding(last)); EXPECT_EQ(last.inputChannels,34U);
     EXPECT_EQ(last.inputBase,first.inputBase);
+}
+
+TEST(AudioEndpointRuntime, Digi003AllRatePairsKeepMemoryAndMatchDenseRateGeometry) {
+    using namespace ASFW::Audio;
+    auto config = MakeDeviceConfig();
+    config.rateFormationCandidates = Digi003::SessionFormations();
+    config.usesRateFormations = true;
+    const auto initial = Model::WithRateFormation(config, 44100);
+    ASSERT_TRUE(initial);
+    config = *initial;
+    AudioEndpointRuntime runtime(config.guid);
+    runtime.UpdateConfig(config);
+    ASSERT_EQ(runtime.EnsureDirectAudioMemory(), kIOReturnSuccess);
+    Runtime::DirectAudioBindingSnapshot first{};
+    ASSERT_TRUE(runtime.CopyDirectAudioBinding(first));
+    uint64_t generation = first.generation;
+    for (const auto prior : {44100U, 48000U, 88200U, 96000U}) {
+        for (const auto rate : {prior, 44100U, 48000U, 88200U, 96000U}) {
+            const auto next = Model::WithRateFormation(config, rate);
+            ASSERT_TRUE(next);
+            const bool changed = rate != config.currentSampleRate;
+            config = *next;
+            runtime.UpdateConfig(config);
+            ASSERT_EQ(runtime.EnsureDirectAudioMemory(), kIOReturnSuccess);
+            Runtime::DirectAudioBindingSnapshot view{};
+            ASSERT_TRUE(runtime.CopyDirectAudioBinding(view));
+            EXPECT_EQ(view.inputBase, first.inputBase);
+            EXPECT_EQ(view.outputBase, first.outputBase);
+            EXPECT_EQ(view.control, first.control);
+            EXPECT_EQ(view.sampleRateHz, rate);
+            EXPECT_EQ(view.inputChannels, rate <= 48000 ? 18U : 10U);
+            EXPECT_EQ(view.outputChannels, view.inputChannels);
+            EXPECT_EQ(view.inputFrames, rate <= 48000 ? 12288U : 24576U);
+            EXPECT_EQ(view.outputFrames, view.inputFrames);
+            if (changed) EXPECT_GT(view.generation, generation);
+            generation = view.generation;
+            EXPECT_EQ(config.captureStreams.front().midiPorts, 0U);
+            EXPECT_EQ(config.captureStreams.front().pcmSlotMap.SlotFor(0), 1U);
+            const auto capacity = view.inputBytes / (view.inputChannels * sizeof(float));
+            EXPECT_GE(capacity, view.inputFrames);
+            auto* samples = static_cast<float*>(view.inputBase);
+            samples[(view.inputFrames - 1U) * view.inputChannels + view.inputChannels - 1U] = 0.5f;
+        }
+    }
 }

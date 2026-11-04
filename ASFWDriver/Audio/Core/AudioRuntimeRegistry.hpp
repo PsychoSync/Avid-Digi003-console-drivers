@@ -46,6 +46,7 @@ class ITimerScheduler;
 namespace ASFW::Audio::DICE {
 class DiceNotificationRouter;
 } // namespace ASFW::Audio::DICE
+namespace ASFW::Audio::Digi003 { class Digi003Notifications; }
 
 namespace ASFW::Audio {
 
@@ -83,6 +84,9 @@ public:
     void SetTimerScheduler(Scheduling::ITimerScheduler* timerScheduler) noexcept {
         timerScheduler_ = timerScheduler;
     }
+    void SetDigi003Notifications(Digi003::Digi003Notifications* notifications) noexcept {
+        digi003Notifications_ = notifications;
+    }
 
     // Create-on-demand for a known device. Idempotent: an existing instance is
     // returned without re-creating (covers re-scan on device resume). Mirrors the
@@ -112,6 +116,7 @@ private:
     CMP::CMPClient* cmpClient_{nullptr};
     Scheduling::ITimerScheduler* timerScheduler_{nullptr};
     DICE::DiceNotificationRouter* diceNotifications_{nullptr};
+    Digi003::Digi003Notifications* digi003Notifications_{nullptr};
 };
 
 } // namespace ASFW::Audio

@@ -13,6 +13,16 @@ struct AudioGeometryObserverTests {
 
     // MARK: - Cadence
 
+    @Test func stoppedTransportIsIdleRatherThanStalled() {
+        let rates: [Double?] = [nil, 0, 8000]
+        for rate in rates {
+            #expect(AudioCadenceObserver.activity(isStreaming: false, packetRate: rate) == .idle)
+        }
+        #expect(AudioCadenceObserver.activity(isStreaming: true, packetRate: nil) == .waiting)
+        #expect(AudioCadenceObserver.activity(isStreaming: true, packetRate: 0) == .stalled)
+        #expect(AudioCadenceObserver.activity(isStreaming: true, packetRate: 8000) == .running)
+    }
+
     @Test func cadenceIsDerivedFromDifferencesNotAbsoluteValues() {
         var o = AudioCadenceObserver()
         o.sample(txPackets: 0, rxPackets: 0, atUptime: 10)

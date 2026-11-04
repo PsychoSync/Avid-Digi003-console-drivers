@@ -54,11 +54,12 @@ public:
 
             dma.FetchFromDevice(desc, sizeof(*desc));
 
-            const uint16_t xferStatus = Async::HW::AR_xferStatus(*desc);
-            const uint16_t resCount = Async::HW::AR_resCount(*desc);
-            const bool done = (xferStatus != 0) || (resCount != reqCount);
-
-            if (!done) {
+            const uint32_t statusWord = desc->statusWord;
+            const uint16_t xferStatus = static_cast<uint16_t>(statusWord >> 16);
+            const uint16_t resCount = static_cast<uint16_t>(statusWord);
+            // Packet-per-buffer completion requires transfer status. A changed
+            // residual alone can describe a buffer still owned by OHCI DMA.
+            if (xferStatus == 0) {
                 break;
             }
 

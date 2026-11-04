@@ -12,7 +12,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <expected>
-#include <numeric>
+#include <limits>
 #include <span>
 #include <type_traits>
 
@@ -29,6 +29,11 @@ inline constexpr size_t kMaxInfoBlockDepth = 32;
 inline constexpr size_t kMaxTextListNodes = 32;
 inline constexpr size_t kMaxTextListDepth = 32;
 
+[[nodiscard]] constexpr size_t SaturatingOffset(size_t base, size_t increment) noexcept {
+    constexpr auto max = std::numeric_limits<size_t>::max();
+    return increment > max - base ? max : base + increment;
+}
+
 /// A big-endian field of the descriptor's wire layout, as a host value.
 template <std::unsigned_integral T>
 [[nodiscard]] constexpr T FromBigEndian(T wire) noexcept {
@@ -42,7 +47,7 @@ public:
     constexpr explicit ParseReader(std::span<const uint8_t> bytes, size_t base = 0)
         : bytes_(bytes), base_(base) {}
     /// Absolute offset. Saturating, so no length can wrap it into a small value.
-    [[nodiscard]] constexpr size_t Offset() const { return std::add_sat(base_, offset_); }
+    [[nodiscard]] constexpr size_t Offset() const { return SaturatingOffset(base_, offset_); }
     [[nodiscard]] constexpr size_t Remaining() const { return bytes_.size() - offset_; }
     [[nodiscard]] constexpr Parsed<std::span<const uint8_t>> Take(size_t count) {
         if (count > Remaining()) return std::unexpected(ParseError{Offset(), ParseErrorKind::Truncated});

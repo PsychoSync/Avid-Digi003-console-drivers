@@ -164,6 +164,7 @@ enum class AudioWireFormat : uint8_t {
     kMotuPacked = 2,
     /// Headerless RME-style signed 24-in-32 with significant bits at [31:8].
     kRawPcm24Upper24In32LE = 3,
+    kDigi003 = 4,
 };
 
 enum class AudioPacketFraming : uint8_t {

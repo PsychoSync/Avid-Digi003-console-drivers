@@ -90,6 +90,13 @@ RxAudioPacketProcessorResult RxAudioPacketProcessor::ProcessPacket(
         return result;
     }
 
+    // AM824 NO-DATA never contains audio events, even when old payload bytes
+    // trail the header. Keep this before codec geometry and PCM publication.
+    if (!headerless && cipFormat == kFormatAm824 && result.fdf == kAm824NoDataFdf) {
+        result.status = DirectRxWriteStatus::kAvailable;
+        return result;
+    }
+
     const uint32_t strideQuadlets = codec.StrideQuadlets(cipDBS);
     result.strideQuadlets = strideQuadlets;
 
@@ -100,10 +107,13 @@ RxAudioPacketProcessorResult RxAudioPacketProcessor::ProcessPacket(
         return result;
     }
 
-    // Headerless streams have no DBS field to bound each sample frame, so their
-    // payload must consist of complete codec-defined frames.
-    if (headerless && payloadBytes % strideBytes != 0) {
+    // Headerless streams require whole frames. Proprietary codecs may impose
+    // stricter payload/map checks without changing the default CIP policy.
+    if ((headerless && payloadBytes % strideBytes != 0) ||
+        !codec.ValidatePayload(payloadBytes, strideQuadlets, captureMap) ||
+        (midi.Enabled() && !codec.SupportsMpxMidi())) {
         result.status = DirectRxWriteStatus::kGeometryMismatch;
+        MarkMidiGap(midi, result);
         return result;
     }
 

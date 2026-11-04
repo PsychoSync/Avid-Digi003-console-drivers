@@ -86,9 +86,12 @@ IOReturn StopRoutine::Run(uint64_t guid,
     const auto stopPolicy = family.GetStopPolicy();
     IOReturn result = kIOReturnSuccess;
     if (stopPolicy.stopHostContextsBeforeDevice) {
+        if (stopPolicy.quiesceDeviceBeforeHostStop) {
+            result = trace("device-quiesce", [&] { return family.QuiesceBeforeHostStop(); });
+        }
         const IOReturn receive = trace("host-rx", [&] { return host_.StopPreparedReceive(); });
         const IOReturn transmit = trace("host-tx", [&] { return host_.StopPreparedTransmit(); });
-        if (receive != kIOReturnSuccess) result = receive;
+        if (receive != kIOReturnSuccess && result == kIOReturnSuccess) result = receive;
         if (transmit != kIOReturnSuccess && result == kIOReturnSuccess) result = transmit;
         const IOReturn device = trace("device", [&] { return family.Stop(); });
         if (device == kIOReturnAborted && TeardownRequested()) {

@@ -143,15 +143,28 @@ std::shared_ptr<IDeviceProtocol> AudioRuntimeRegistry::EnsureForDevice(
     // GUID. The lock below still guards the map against off-queue FindShared/Remove callers.
     // Idempotent: an existing instance short-circuits (e.g. re-scan on resume).
     if (auto existing = FindShared(guid)) {
-        existing->UpdateRuntimeContext(*route, nullptr);
-        // Discovery visits idle and streaming devices after every reset. Keep
-        // the protocol alive across async registration, independently of a nub.
-        existing->RebindNotifications([existing, guid](IOReturn status) {
-            if (status != kIOReturnSuccess)
-                ASFW_LOG(Audio, "AudioRuntimeRegistry: notification rebind failed guid=0x%016llx kr=0x%x (%{public}s)",
-                         guid, status, Logging::IOReturnName(status));
-        });
-        return existing;
+        if (!existing->CanUpdateRuntimeRoute(*route)) {
+            // Fixed-route protocols close admission but perform no I/O here.
+            // Old sessions retain their owner until host contexts are joined.
+            if (const auto status = existing->Shutdown(); status != kIOReturnSuccess) {
+                ASFW_LOG_ERROR(Audio, "AudioRuntimeRegistry: fixed-route retirement failed guid=%016llx kr=0x%x",
+                               guid, status);
+                return nullptr;
+            }
+            if (lock_) IOLockLock(lock_);
+            protocolsByGuid_.erase(guid);
+            if (lock_) IOLockUnlock(lock_);
+        } else {
+            existing->UpdateRuntimeContext(*route, nullptr);
+            // Discovery visits idle and streaming devices after every reset. Keep
+            // the protocol alive across async registration, independently of a nub.
+            existing->RebindNotifications([existing, guid](IOReturn status) {
+                if (status != kIOReturnSuccess)
+                    ASFW_LOG(Audio, "AudioRuntimeRegistry: notification rebind failed guid=0x%016llx kr=0x%x (%{public}s)",
+                             guid, status, Logging::IOReturnName(status));
+            });
+            return existing;
+        }
     }
 
 #if !defined(ASFW_HOST_TEST)
@@ -181,7 +194,7 @@ std::shared_ptr<IDeviceProtocol> AudioRuntimeRegistry::EnsureForDevice(
     auto created = CreateFamilyDeviceProtocol(
         policy->plan, *busOps, *busInfo, routeRegistry, *route,
         irmClient, cmpClient_, timerScheduler_, diceNotifications_,
-        record.link.isochToNode == FW::FwSpeed::S800);
+        record.link.isochToNode == FW::FwSpeed::S800, digi003Notifications_);
     if (!created) {
         ASFW_LOG_ERROR(Audio,
                        "AudioRuntimeRegistry: no protocol for SUPPORTED device "

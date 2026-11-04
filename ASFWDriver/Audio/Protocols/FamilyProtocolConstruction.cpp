@@ -16,6 +16,8 @@
 #include "MOTU/MotuProtocol.hpp"
 #include "RME/FirefaceDeviceProtocol.hpp"
 #include "Prism/Orpheus/OrpheusProtocol.hpp"
+#include "Digi003/Digi003DeviceProtocol.hpp"
+#include "Digi003/Digi003BuildPolicy.hpp"
 #include "../../DeviceProfiles/Audio/AudioDeviceCatalog.hpp"
 #include "../../Logging/Logging.hpp"
 #include "../../Scheduling/ITimerScheduler.hpp"
@@ -24,12 +26,12 @@ namespace ASFW::Audio {
 
 static_assert(
     static_cast<uint8_t>(DeviceProfiles::Audio::AudioFamilyProviderId::kLastValid) ==
-    static_cast<uint8_t>(DeviceProfiles::Audio::AudioFamilyProviderId::RmeRegister),
+    static_cast<uint8_t>(DeviceProfiles::Audio::AudioFamilyProviderId::Digi003),
     "AudioFamilyProviderId member added without updating family protocol construction");
 
 static_assert(
     static_cast<uint8_t>(DeviceProfiles::Audio::ProtocolImplementationId::kLastValid) ==
-    static_cast<uint8_t>(DeviceProfiles::Audio::ProtocolImplementationId::Orpheus),
+    static_cast<uint8_t>(DeviceProfiles::Audio::ProtocolImplementationId::Digi003),
     "ProtocolImplementationId member added without updating family protocol construction");
 
 std::unique_ptr<IDeviceProtocol> CreateFamilyDeviceProtocol(
@@ -42,7 +44,8 @@ std::unique_ptr<IDeviceProtocol> CreateFamilyDeviceProtocol(
     CMP::CMPClient* cmpClient,
     Scheduling::ITimerScheduler* timerScheduler,
     DICE::DiceNotificationRouter* diceNotifications,
-    bool isS800
+    bool isS800,
+    Digi003::Digi003Notifications* digi003Notifications
 ) {
     if (!route) {
         return nullptr;
@@ -67,6 +70,7 @@ std::unique_ptr<IDeviceProtocol> CreateFamilyDeviceProtocol(
         case AudioFamilyProviderId::BeBoB:
         case AudioFamilyProviderId::MotuRegister:
         case AudioFamilyProviderId::RmeRegister:
+        case AudioFamilyProviderId::Digi003:
         case AudioFamilyProviderId::GenericAvc:
             break;
 
@@ -217,6 +221,14 @@ std::unique_ptr<IDeviceProtocol> CreateFamilyDeviceProtocol(
             return std::make_unique<RME::FirefaceDeviceProtocol>(
                 busOps, busInfo, routeRegistry, route, model, isS800, timerScheduler);
         }
+
+        case ProtocolImplementationId::Digi003:
+            if (!Digi003::kProductionWiringEnabled || !digi003Notifications ||
+                plan.family != AudioFamilyProviderId::Digi003 ||
+                plan.profileBuilder != DeviceProfiles::Audio::ProfileBuilderId::Digi003) return nullptr;
+            return std::make_unique<Digi003::Digi003DeviceProtocol>(
+                Protocols::Ports::ProtocolRegisterIO(busOps, busInfo, routeRegistry, route),
+                busInfo, *digi003Notifications);
 
         case ProtocolImplementationId::GenericAvc:
             ASFW_LOG(Audio, "[AvcRuntime] generic CMP backend node=0x%04x", nodeId);

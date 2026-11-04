@@ -83,6 +83,11 @@ AsyncWatchdogStats AsyncSubsystem::GetWatchdogStats() const {
     stats.drainedTxCompletions = watchdogDrainedCompletions_.load(std::memory_order_relaxed);
     stats.contextsRearmed = watchdogContextsRearmed_.load(std::memory_order_relaxed);
     stats.lastTickUsec = watchdogLastTickUsec_.load(std::memory_order_relaxed);
+    if (tracking_) {
+        if (auto* manager = tracking_->GetTransactionManager()) {
+            stats.inFlightTransactions = manager->Count();
+        }
+    }
     return stats;
 }
 
