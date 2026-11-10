@@ -275,6 +275,52 @@ The installed build-51 app was preserved at
 `build/digi003-deployment52/Installed-before-build52.app`; deployment identity
 and initial counters are recorded in that directory's `deployment.json`.
 
+**First long playback qualification (inspected 2026-11-04).** The owner reports
+music played successfully with no audible cuts. Read-only inspection found the
+same build-52 process (PID 7912) and matching binary hash still active.
+Selector 1011 retained all 8,841 records from startup (oldest sequence 1), so
+this run's coarse heartbeats and lifecycle boundaries were not overwritten.
+The longest continuous StartIO-to-StopIO interval was **6,474.21 seconds**
+(1 h 47 min 54 s), approximately 22:19 to 00:07 local. Subsequent short
+sessions also occurred; the longest session is the qualification run, not the
+very last brief StartIO interval.
+
+| Recorded check during the long run | Result |
+| --- | --- |
+| TX packets at normal StopIO | 51,791,328 |
+| TX underruns / forced NO-DATA / missed finality | 0 / 0 / 0 |
+| Steady sampled committed margin | 998-1,008 packets; cumulative minimum 993 |
+| Hardware ring / must-commit threshold | 504 / 512 packets; minimum remained 481 packets above the must-commit threshold |
+| Maximum preparation latency / >=1,500 us wakes | 596 us / 0 |
+| RX replay at final heartbeat | 51,768,448 packets; nominal fallback 0, one anchor, `state=none` |
+| Host-frame waits / TX fatal / runtime restart during playback | 0 / 0 / 0 |
+| Normal StopIO callbacks / WriteEnd calls | 713,780 / 713,780 |
+| Tolerated DBC rebases | 25 |
+| HAL timeline gaps | 6: five ring recoveries and one fade |
+| CoreAudio overload events during the interval | 6 |
+
+At the last heartbeat, TX packet 51,769,960 mapped to audio frame 310,598,815:
+**20,945 fewer frames** than fixed-six demand, while committed lead remained
+stable. This is direct live evidence that the new cadence removes the
+accumulating demand excess seen with build 51 over a substantially longer run.
+It does not prove the behavior under every clock, rate or receive-loss condition.
+
+The overloads and repaired HAL gaps mean this was **not anomaly-free timing**.
+The driver tolerated them without recorded starvation or restart, consistent
+with the owner's listening report. One later short session logged a
+`packet-status` replay reset and queued/declined RuntimeFault approximately
+1 ms **after** StopIO/device-quiesce began; its stale restart was dropped.
+That teardown event is not a fault during the long music session. The unified
+log also retains the two earlier build-51 TX fatals; neither belongs to build 52.
+
+Evidence: session files `build52-last-usage-20261104-{ring.txt,system.txt,analysis.json}`
+and `analyze-build52-usage.py`. There was no continuous packet-by-packet watchdog
+for this run, no independent bus trace and no new acoustic/latency measurement.
+This qualifies one long 48-kHz playback run, not full protocol/spec compliance,
+all four sample rates, capture/duplex, DAW integration or the unchanged
+approximately 211-ms safety latency. No driver reset or configuration change
+was made for the inspection.
+
 ## Captured identity
 
 ### Build 51 long-playback stop (2026-11-03)
